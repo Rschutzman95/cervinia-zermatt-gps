@@ -1,0 +1,144 @@
+@import "tailwindcss";
+@source "../index.html";
+
+:root {
+  --bg-light: #f8fafc;
+  --bg-dark: #0b1320;
+  --card-light: #ffffff;
+  --card-dark: #111c2e;
+  --sidebar-light: #f1f5f9;
+  --sidebar-dark: #0e1828;
+  --fg-light: #0f172a;
+  --fg-dark: #f1f5f9;
+  --muted-light: #475569;
+  --muted-dark: #94a3b8;
+  --border-light: #cbd5e1;
+  --border-dark: #23324a;
+  --primary-light: #0284c7;
+  --primary-dark: #0ea5e9;
+  --warning-light: #d97706;
+  --warning-dark: #f59e0b;
+
+  --background: var(--bg-light);
+  --card: var(--card-light);
+  --sidebar: var(--sidebar-light);
+  --foreground: var(--fg-light);
+  --muted-foreground: var(--muted-light);
+  --border: var(--border-light);
+  --primary: var(--primary-light);
+  --primary-foreground: #ffffff;
+  --warning: var(--warning-light);
+
+  @media (prefers-color-scheme: dark) {
+    --background: var(--bg-dark);
+    --card: var(--card-dark);
+    --sidebar: var(--sidebar-dark);
+    --foreground: var(--fg-dark);
+    --muted-foreground: var(--muted-dark);
+    --border: var(--border-dark);
+    --primary: var(--primary-dark);
+    --warning: var(--warning-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --background: light-dark(var(--bg-light), var(--bg-dark));
+    --card: light-dark(var(--card-light), var(--card-dark));
+    --sidebar: light-dark(var(--sidebar-light), var(--sidebar-dark));
+    --foreground: light-dark(var(--fg-light), var(--fg-dark));
+    --muted-foreground: light-dark(var(--muted-light), var(--muted-dark));
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --primary: light-dark(var(--primary-light), var(--primary-dark));
+    --warning: light-dark(var(--warning-light), var(--warning-dark));
+  }
+
+  color-scheme: light dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --background: var(--bg-dark);
+  --card: var(--card-dark);
+  --sidebar: var(--sidebar-dark);
+  --foreground: var(--fg-dark);
+  --muted-foreground: var(--muted-dark);
+  --border: var(--border-dark);
+  --primary: var(--primary-dark);
+  --warning: var(--warning-dark);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]),
+html.light {
+  color-scheme: light;
+  --background: var(--bg-light);
+  --card: var(--card-light);
+  --sidebar: var(--sidebar-light);
+  --foreground: var(--fg-light);
+  --muted-foreground: var(--muted-light);
+  --border: var(--border-light);
+  --primary: var(--primary-light);
+  --warning: var(--warning-light);
+}
+
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Two-state theme toggle button labels driven purely by CSS color-scheme */
+.theme-show-when-dark { display: none; }
+.theme-show-when-light { display: inline-flex; }
+
+@media (prefers-color-scheme: dark) {
+  .theme-show-when-dark { display: inline-flex; }
+  .theme-show-when-light { display: none; }
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-show-when-dark { display: inline-flex; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-show-when-light { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-show-when-dark { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-show-when-light { display: inline-flex; }
+
+@keyframes flowDown {
+  to { stroke-dashoffset: -28; }
+}
+@keyframes flowUp {
+  to { stroke-dashoffset: 24; }
+}
+.anim-run {
+  stroke-dasharray: 10 6;
+  animation: flowDown 1.15s linear infinite;
+}
+.anim-lift {
+  stroke-dasharray: 5 5;
+  animation: flowUp 1.45s linear infinite;
+}
+.map-node {
+  cursor: pointer;
+  transition: opacity 0.15s ease, filter 0.15s ease;
+}
+.map-node:hover {
+  filter: brightness(1.12);
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+@keyframes pulseRing {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.25); }
+}
+.live-dot {
+  animation: pulseRing 1.8s ease-in-out infinite;
+}
+@keyframes gpsRadar {
+  0% { r: 10; opacity: 0.72; }
+  75% { r: 28; opacity: 0.08; }
+  100% { r: 30; opacity: 0; }
+}
+.gps-radar {
+  animation: gpsRadar 2.1s cubic-bezier(0.2, 0.7, 0.4, 1) infinite;
+}

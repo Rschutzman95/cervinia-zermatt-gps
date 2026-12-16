@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      var savedScheme = localStorage.getItem('color-scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (e) {}
+  </script>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cervino GPS" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b1320" />
+  <meta name="description" content="Offline-ready Cervinia, Valtournenche, and Zermatt snowboard route maps, lift hours, border cutoffs, and live GPS route checker." />
+  <title>Cervinia–Valtournenche–Zermatt Snowboard Route &amp; GPS App (Dec 15–18, 2026)</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Header -->
+    <header class="space-y-2.5 pb-3 border-b border-[var(--border)]">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-semibold tracking-tight">Cervinia · Valtournenche · Zermatt Snowboard GPS &amp; Route Maps</h1>
+            <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">Ikon Pass · 4 Riding Days</span>
+            <span id="offlineBadge" class="hidden px-2 py-0.5 text-xs font-medium rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-500">Offline Ready</span>
+          </div>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
+            Tue Dec 15 – Fri Dec 18, 2026 (departing Sat Dec 19 AM) · Live GPS route checker · Exact connected lift &amp; piste junctions
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button id="gpsToggleBtn" type="button"
+            class="px-3 py-1.5 rounded-lg border border-blue-500/50 bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 flex items-center gap-1.5 font-semibold transition">
+            <span id="gpsBtnDot" class="w-2 h-2 rounded-full bg-blue-500"></span>
+            <span id="gpsBtnText">Start Live GPS</span>
+          </button>
+          <button id="jumpNowBtn" type="button"
+            class="px-3 py-1.5 rounded-lg border border-emerald-500/50 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 flex items-center gap-1.5 font-semibold transition">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
+            <span>Jump to Now</span>
+          </button>
+          <button id="toggleFlatsBtn" type="button"
+            class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--warning)] flex items-center gap-1.5 font-medium transition">
+            <span id="flatsDot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span>Flat Traps: <strong id="flatsState">ON</strong></span>
+          </button>
+          <button id="toggleZoomBtn" type="button"
+            class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-medium transition">
+            View: <strong id="zoomState">All 5 Regions</strong>
+          </button>
+          <button id="themeToggleBtn" type="button" aria-label="Switch color theme"
+            class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-medium transition">
+            <span class="theme-show-when-dark items-center gap-1">☀️ Light</span>
+            <span class="theme-show-when-light items-center gap-1">🌙 Dark</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Cervinia/Zermatt Local Time & Countdown Banner -->
+      <div id="liveTimeBanner" class="px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+
+      <!-- Live GPS Tracker & Route-Check Companion Bar -->
+      <div id="gpsCompanionBar" class="px-3 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="gpsStatusReadout" class="flex flex-wrap items-center gap-2"></div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="simPlayBtn" type="button"
+              class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-blue-500 font-medium transition">
+              ▶ Simulate Route
+            </button>
+            <select id="demoPresetSelect" aria-label="Test GPS at mountain location"
+              class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs font-medium cursor-pointer">
+              <option value="">Test GPS Location…</option>
+            </select>
+            <button id="gpsClearBtn" type="button"
+              class="hidden px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium transition">
+              Clear
+            </button>
+          </div>
+        </div>
+        <div id="gpsAlertRow" class="hidden"></div>
+      </div>
+    </header>
+
+    <!-- Day Selector Tabs -->
+    <nav id="dayTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Ski Days"></nav>
+
+    <!-- Option + Time-of-Day Control Bar -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Route Option Switcher -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Route Option:</span>
+          <div id="optionPills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <!-- Time Window Filter (All Steps Uncollapsed by Default) -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Time Block:</span>
+          <div id="timePills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Weather & Cutoff Strip -->
+      <div id="dayMetaStrip" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-xs"></div>
+    </section>
+
+    <!-- Main Content: Interactive Connected Map + Uncollapsed Route Chain -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+      <!-- Left/Top: Interactive Trail & Route Map -->
+      <div class="xl:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <!-- Valley / Region Focus Strip -->
+        <div class="px-3 py-2 border-b border-[var(--border)] bg-[var(--sidebar)] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mr-1">Valleys &amp; Regions:</span>
+            <div id="regionPills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Color-Coded Time Block & Map Legend -->
+        <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 ring-2 ring-blue-400/50 inline-block"></span>You (GPS)</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded inline-block" style="background:#0ea5e9"></span>Step 1 (Morning)</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded inline-block" style="background:#10b981"></span>Step 2 (Midday)</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded inline-block" style="background:#a855f7"></span>Step 3 (Afternoon)</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded inline-block" style="background:#f43f5e"></span>Step 4 (Return)</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 border-t-2 border-dashed border-[var(--foreground)] inline-block"></span>Lift Up</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-[var(--foreground)] inline-block"></span>Run Down</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-500/25 border border-amber-500 inline-block"></span>Flat Trap</span>
+          </div>
+        </div>
+
+        <!-- Scrollable Map Container for Mobile Readability -->
+        <div class="overflow-x-auto">
+          <div id="svgWrapper" class="min-w-[820px] w-full">
+            <svg id="mountainMap" viewBox="0 0 1040 690" class="w-full h-auto block select-none" role="img" aria-label="Connected Cervinia, Valtournenche, and Zermatt Snowboard Route Map"></svg>
+          </div>
+        </div>
+
+        <!-- Selected Node / Piste / Trap Inspector -->
+        <div id="inspectorBar" class="px-3.5 py-2.5 border-t border-[var(--border)] bg-[var(--sidebar)] text-xs flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[var(--muted-foreground)]">Tap any station, piste label, lift line, valley region, or warning badge to inspect exact junctions, lift hours, and snowboard notes.</span>
+        </div>
+      </div>
+
+      <!-- Right/Bottom: Full Uncollapsed Step-by-Step Route Chains -->
+      <aside class="xl:col-span-4 space-y-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+            <div>
+              <h2 id="planTitle" class="text-sm font-semibold"></h2>
+              <p id="planSubtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+            </div>
+            <span id="planBadge" class="px-2 py-0.5 text-xs font-semibold rounded-md shrink-0"></span>
+          </div>
+
+          <!-- Uncollapsed Timed Stage Cards -->
+          <div id="stageList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Snowboarder Watch-Outs Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Key Timings &amp; Snowboard Watch-Outs</h3>
+          <ul id="watchoutsList" class="space-y-1.5 text-xs text-[var(--foreground)]"></ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STAGE COLORS (All steps shown simultaneously by default, color-coded)
+    // =========================================================================
+    const STEP_COLORS = [
+      { stroke: '#0ea5e9', glow: 'rgba(14,165,233,0.28)', badgeBg: 'bg-sky-500/15 text-sky-400 border-sky-500/40', dot: '#0ea5e9', label: 'Step 1' },
+      { stroke: '#10b981', glow: 'rgba(16,185,129,0.28)', badgeBg: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/40', dot: '#10b981', label: 'Step 2' },
+      { stroke: '#a855f7', glow: 'rgba(168,85,247,0.28)', badgeBg: 'bg-purple-500/15 text-purple-400 border-purple-500/40', dot: '#a855f7', label: 'Step 3' },
+      { stroke: '#f43f5e', glow: 'rgba(244,63,94,0.28)',  badgeBg: 'bg-rose-500/15 text-rose-400 border-rose-500/40', dot: '#f43f5e', label: 'Step 4' }
+    ];
+
+    // =========================================================================
+    // REAL-WORLD CONNECTED JUNCTION NODES
+    // Every lift & piste starts and terminates at real lift stations or mid-route junctions.
+    // =========================================================================
+    const STATIONS = {
+      // ITALY - Breuil-Cervinia Bowl
+      cervinia:          { id: 'cervinia',          name: 'Breuil-Cervinia',    fullName: 'Breuil-Cervinia Village (Cretaz + Plan Maison Bases)', elev: '2,050 m', elevM: 2050, lat: 45.9344, lon: 7.6311, regionId: 'cervinia', x: 265, y: 615, side: 'IT', type: 'village', hours: 'Plan Maison 08:30–16:50 · Cretaz 09:00–16:00', note: 'Village base & rental shops. Cretaz chair and Breuil–Plan Maison cable car both start right in town.' },
+      plan_torrette:     { id: 'plan_torrette',     name: 'Plan Torrette',      fullName: 'Plan Torrette (Cretaz Top / Pancheron Base)', elev: '2,471 m', elevM: 2471, lat: 45.9462, lon: 7.6435, regionId: 'cervinia', x: 185, y: 505, side: 'IT', type: 'junction', hours: 'Cretaz Top · Pancheron Base (09:00–15:50)', note: 'KEY MID-MOUNTAIN JUNCTION: Top of Cretaz chair, base of Pancheron chair, AND reachable downhill from Plan Maison via piste #4!' },
+      pancheron:         { id: 'pancheron',         name: 'Pancheron Top',      fullName: 'Pancheron Summit', elev: '2,950 m', elevM: 2950, lat: 45.9598, lon: 7.6555, regionId: 'cervinia', x: 118, y: 388, side: 'IT', type: 'chair', hours: 'Pancheron 6-pack 09:00–15:50', note: 'Best sustained pitch in Cervinia! Wide steeper reds #24, #26 (SBX), and #29 all drop right back into Plan Torrette.' },
+      plan_maison:       { id: 'plan_maison',       name: 'Plan Maison',        fullName: 'Plan Maison Main Hub', elev: '2,555 m', elevM: 2555, lat: 45.9416, lon: 7.6548, regionId: 'cervinia', x: 350, y: 500, side: 'IT', type: 'hub', hours: 'Cable car 08:30–16:50 · Chair 09:10–15:50', note: 'Central Cervinia crossroads. From here: ride Fornet up, Cime Bianche Laghi across, ski #4 into Plan Torrette/Pancheron, or #5 directly to town.' },
+      fornet:            { id: 'fornet',            name: 'Fornet',             fullName: 'Fornet Mid-Station', elev: '3,032 m', elevM: 3032, lat: 45.9442, lon: 7.6845, regionId: 'cervinia', x: 305, y: 405, side: 'IT', type: 'chair', hours: '09:15–16:00', note: 'Mid-station between Plan Maison and Bontadini. Wide highway reds #6.0 and #47 drop straight back into Plan Maison.' },
+      bontadini:         { id: 'bontadini',         name: 'Bontadini / Theodul',fullName: 'Bontadini / Colle del Teodulo', elev: '3,332 m', elevM: 3332, lat: 45.9441, lon: 7.7084, regionId: 'cervinia', x: 278, y: 325, side: 'IT', type: 'chair', hours: '09:20–16:00', note: 'High-altitude cruiser top (#6, #46 back to Fornet) and landing point for #6a coming back from Switzerland (Plateau Rosa).' },
+      cime_bianche:      { id: 'cime_bianche',      name: 'Cime Bianche Laghi', fullName: 'Cime Bianche Laghi Gondola Top', elev: '2,812 m', elevM: 2812, lat: 45.9297, lon: 7.6803, regionId: 'cervinia', x: 505, y: 430, side: 'IT', type: 'hub', hours: '09:00–16:20', note: 'Two ways out: ride Plateau Rosa cable car up to Zermatt, OR ski #7.0 down to Lago Goillet base to catch Goillet chair into Valtournenche.' },
+      lago_goillet:      { id: 'lago_goillet',      name: 'Lago Goillet',       fullName: 'Lago Goillet (Goillet Chair Base)', elev: '2,516 m', elevM: 2516, lat: 45.9292, lon: 7.6650, regionId: 'cervinia', x: 565, y: 515, side: 'IT', type: 'junction', hours: 'Goillet Chair 09:15–15:50', note: 'KEY VALTOURNENCHE GATEWAY: Ski #7.0 down from Cime Bianche Laghi to board Goillet chair up to Colle Cime Bianche. Returning from Valtournenche via #36/#37 also lands here → ski #7.00 straight to Cervinia!' },
+      cielo_alto:        { id: 'cielo_alto',        name: 'Cielo Alto (Trees)', fullName: 'Cielo Alto Summit (Tree Line)', elev: '2,450 m', elevM: 2450, lat: 45.9222, lon: 7.6415, regionId: 'cervinia', x: 435, y: 590, side: 'IT', type: 'chair', hours: '08:30–16:15', note: 'Only tree-lined terrain in Cervinia (#21, #16 back to town). Narrower than main bowl — ideal whiteout storm backup.' },
+
+      // BORDER & RIDGE PASSES
+      plateau_rosa:      { id: 'plateau_rosa',      name: 'Plateau Rosa',       fullName: 'Plateau Rosa / Testa Grigia (Border)', elev: '3,480 m', elevM: 3480, lat: 45.9353, lon: 7.7075, regionId: 'zermatt_glacier', x: 465, y: 295, side: 'BORDER', type: 'border', hours: 'Cable car 09:00–16:10 · Link cutoff 14:45 IT / 14:50 CH', note: 'Italy/Switzerland ski border! Drop north into Zermatt on #85/#80/#73, or return south into Cervinia via #6a → Bontadini.' },
+      colle_cime_bianche:{ id: 'colle_cime_bianche',name: 'Colle Cime Bianche', fullName: 'Colle Cime Bianche / Gran Sometta Ridge', elev: '3,090 m', elevM: 3090, lat: 45.9165, lon: 7.6815, regionId: 'valtournenche', x: 678, y: 398, side: 'IT', type: 'junction', hours: 'Goillet 15:50 · Gran Sometta 15:50', note: 'RIDGE PASS BETWEEN CERVINIA & VALTOURNENCHE: Top of both Goillet (from Cervinia) and Gran Sometta (from Valtournenche). Drop east on #10/#11 into Valtournenche, or west on #36/#37 back to Lago Goillet.' },
+
+      // ITALY - Valtournenche Valley
+      bec_carre:         { id: 'bec_carre',         name: 'Bec Carré',          fullName: 'Bec Carré / Du Col Ridge', elev: '2,900 m', elevM: 2900, lat: 45.9082, lon: 7.6745, regionId: 'valtournenche', x: 838, y: 448, side: 'IT', type: 'chair', hours: 'Bec Carré 09:05–15:45 · Gran Sometta 09:30–15:50', note: 'Prime Valtournenche upper hub! Wide sunny runs #10/#11 feed here, #12/#15 drop to Salette/Motta, and Gran Sometta chair lifts you right back to Colle Cime Bianche (last lift 15:50).' },
+      salette:           { id: 'salette',           name: 'Salette / Motta',    fullName: 'Salette / Motta Mid-Station', elev: '2,245 m', elevM: 2245, lat: 45.8995, lon: 7.6440, regionId: 'valtournenche', x: 805, y: 542, side: 'IT', type: 'hub', hours: 'Motta 08:50–16:10 · Salette 08:40–16:45', note: 'TURNAROUND FOR BOARDERS: Ride Motta + Bec Carré chairs back up from here so you skip the flat lower run-out of #1 Reine Blanche.' },
+      valtournenche:     { id: 'valtournenche',     name: 'Valtournenche Town', fullName: 'Valtournenche Village (Skip Bottom Flat)', elev: '1,524 m', elevM: 1524, lat: 45.8833, lon: 7.6167, regionId: 'valtournenche', x: 912, y: 625, side: 'IT', type: 'avoid', hours: 'Salette Gondola 08:40–16:45', note: 'Bottom of #1 Reine Blanche has long flat run-out stretches — stay above Salette unless you want the full valley descent.' },
+
+      // SWITZERLAND - Zermatt
+      klein_matterhorn:  { id: 'klein_matterhorn',  name: 'Klein Matterhorn',   fullName: 'Klein Matterhorn / Matterhorn Glacier Paradise', elev: '3,883 m', elevM: 3883, lat: 45.9383, lon: 7.7297, regionId: 'zermatt_glacier', x: 398, y: 245, side: 'CH', type: 'peak', hours: 'Glacier Ride I 09:00–15:30', note: 'Return apex from Zermatt! Ride Matterhorn Glacier Ride I up from Trockener Steg by 14:15–14:25, then glide out #85 to Plateau Rosa.' },
+      furggsattel:       { id: 'furggsattel',       name: 'Furggsattel',        fullName: 'Furggsattel 6-Pack Summit', elev: '3,365 m', elevM: 3365, lat: 45.9516, lon: 7.7028, regionId: 'zermatt_glacier', x: 235, y: 210, side: 'CH', type: 'chair', hours: '09:00–15:20', note: 'Best wide snowboard run in Zermatt (#72)! High-speed 6-pack returns cleanly to Trockener Steg with zero T-bars.' },
+      trockener_steg:    { id: 'trockener_steg',    name: 'Trockener Steg',     fullName: 'Trockener Steg Glacier Hub', elev: '2,939 m', elevM: 2939, lat: 45.9714, lon: 7.7224, regionId: 'zermatt_glacier', x: 382, y: 175, side: 'CH', type: 'hub', hours: 'Matterhorn Exp 08:50–16:15 · Return by 14:15!', note: 'Main Zermatt glacier hub: end of the Theodul crossing from Plateau Rosa, base of Furggsattel & Glacier Ride I, and top of #63/#64/#65 to Furgg.' },
+      furgg:             { id: 'furgg',             name: 'Furgg',              fullName: 'Furgg Mid-Station', elev: '2,432 m', elevM: 2432, lat: 45.9876, lon: 7.7210, regionId: 'zermatt_glacier', x: 358, y: 108, side: 'CH', type: 'hub', hours: 'Matterhorn Express 08:50–16:15', note: 'Bottom of wide steep reds #63/#64/#65. Ride Matterhorn Express straight back to Trockener Steg, or drop/download to Furi for Gornergrat.' },
+      furi:              { id: 'furi',              name: 'Furi Valley',        fullName: 'Furi Transfer Station', elev: '1,867 m', elevM: 1867, lat: 46.0014, lon: 7.7322, regionId: 'zermatt_glacier', x: 495, y: 76, side: 'CH', type: 'hub', hours: 'Riffelberg Express 08:40–15:45', note: 'Valley gondola hub across Gorner Gorge. Ride Furi–Riffelberg Express both ways to hop cleanly to Gornergrat without valley cat tracks.' },
+      riffelberg:        { id: 'riffelberg',        name: 'Riffelberg',         fullName: 'Riffelberg (Gifthittli Base)', elev: '2,582 m', elevM: 2582, lat: 45.9931, lon: 7.7550, regionId: 'gornergrat', x: 678, y: 128, side: 'CH', type: 'hub', hours: 'Riffelberg Exp 08:40–15:45 · Gifthittli 08:50–15:40', note: 'Gornergrat base hub! Lap Gifthittli 6-pack right back to here, then download Riffelberg Express back to Furi by 13:40–13:45.' },
+      gornergrat:        { id: 'gornergrat',        name: 'Gornergrat / Gifthittli', fullName: 'Gornergrat / Gifthittli Top', elev: '2,930–3,089 m', elevM: 3000, lat: 45.9833, lon: 7.7822, regionId: 'gornergrat', x: 765, y: 185, side: 'CH', type: 'chair', hours: 'Gifthittli 08:50–15:40', note: 'Wide, sunny high-alpine reds (#38/#39) back down to Riffelberg with iconic Matterhorn views and zero cat tracks.' },
+      sunnegga:          { id: 'sunnegga',          name: 'Sunnegga / Rothorn', fullName: 'Sunnegga / Rothorn (Skip on Day Trip)', elev: '2,288–3,103 m', elevM: 2288, lat: 46.0169, lon: 7.7703, regionId: 'sunnegga', x: 910, y: 74, side: 'CH', type: 'avoid', hours: 'Skip on Cervinia day trip', note: 'Separate valley across Findelbach. Linking via Patrullarve involves narrow cat tracks and risks your 14:50 border return cutoff.' }
+    };
+
+    // =========================================================================
+    // DIRECTED LIFTS (exact from -> to station endpoints)
+    // =========================================================================
+    const LIFTS = {
+      l_cretaz:         { from: 'cervinia',       to: 'plan_torrette',      label: 'Cretaz 6-pack',        hours: '09:00–16:00' },
+      l_pancheron:      { from: 'plan_torrette',  to: 'pancheron',          label: 'Pancheron 6-pack',     hours: '09:00–15:50' },
+      l_plan_maison:    { from: 'cervinia',       to: 'plan_maison',        label: 'Breuil–Plan Maison',   hours: '08:30–16:50' },
+      l_fornet:         { from: 'plan_maison',    to: 'fornet',             label: 'Plan Maison + Fornet', hours: '09:10–16:00' },
+      l_bontadini:      { from: 'fornet',         to: 'bontadini',          label: 'Bontadini',            hours: '09:20–16:00' },
+      l_cime:           { from: 'plan_maison',    to: 'cime_bianche',       label: 'Cime Bianche Gondola', hours: '09:00–16:20' },
+      l_plateau:        { from: 'cime_bianche',   to: 'plateau_rosa',       label: 'Plateau Rosa Cable Car',hours: '09:00–16:10' },
+      l_goillet:        { from: 'lago_goillet',   to: 'colle_cime_bianche', label: 'Goillet Chair',        hours: '09:15–15:50' },
+      l_cielo:          { from: 'cervinia',       to: 'cielo_alto',         label: 'Cielo Alto Chair',     hours: '08:30–16:15' },
+      // Valtournenche
+      l_motta_bec:      { from: 'salette',        to: 'bec_carre',          label: 'Motta + Bec Carré',    hours: '08:50–15:45' },
+      l_gransometta:    { from: 'bec_carre',      to: 'colle_cime_bianche', label: 'Gran Sometta Return',  hours: '09:30–15:50' },
+      // Zermatt
+      l_furggsattel:    { from: 'trockener_steg', to: 'furggsattel',        label: 'Furggsattel 6-pack',   hours: '09:00–15:20' },
+      l_glacier_ride:   { from: 'trockener_steg', to: 'klein_matterhorn',   label: 'Glacier Ride I',       hours: '09:00–15:30' },
+      l_mex_furgg_ts:   { from: 'furgg',          to: 'trockener_steg',     label: 'Matterhorn Exp (Furgg→TS)', hours: '08:50–16:15' },
+      l_mex_furi_furgg: { from: 'furi',           to: 'furgg',              label: 'Matterhorn Exp (Furi→Furgg)',hours: '08:40–16:15' },
+      l_riffel_up:      { from: 'furi',           to: 'riffelberg',         label: 'Riffelberg Exp (Up)',  hours: '08:40–15:45' },
+      l_riffel_down:    { from: 'riffelberg',     to: 'furi',               label: 'Riffelberg Exp (Download)', hours: '08:40–15:45', curveOffset: -22 },
+      l_gifthittli:     { from: 'riffelberg',     to: 'gornergrat',         label: 'Gifthittli 6-pack',    hours: '08:50–15:40' }
+    };
+
+    // =========================================================================
+    // DIRECTED PISTES (exact from -> to station endpoints — ZERO disconnected curves)
+    // =========================================================================
+    const PISTES = {
+      // Breuil-Cervinia
+      p_cretaz_2:       { from: 'plan_torrette',      to: 'cervinia',           cx: 175, cy: 572, label: '#2 / #3.00',  lx: 162, ly: 568, diff: 'red',   title: 'Cretaz #2 & #3.00 (Plan Torrette → Cervinia)', note: 'Wide, steady run straight from Plan Torrette into Breuil-Cervinia village — ideal warm-up and clean ride home.' },
+      p_pm_to_pt_4:     { from: 'plan_maison',        to: 'plan_torrette',      cx: 266, cy: 486, label: '#4 Link',     lx: 268, ly: 482, diff: 'blue',  title: 'Piste #4 (Plan Maison → Plan Torrette)', note: 'Direct downhill connection from Plan Maison into the Pancheron chair base (Plan Torrette) — no need to go back to town!' },
+      p_pancheron_24:   { from: 'pancheron',          to: 'plan_torrette',      cx: 102, cy: 458, label: '#24 / #26 / #29', lx: 94, ly: 458, diff: 'red', title: 'Pancheron #24, #26 Rocce Nere & #29', note: 'Best sustained pitch in Cervinia — wide, playful carving right back into Plan Torrette to lap Pancheron or drop #2 to town.' },
+      p_bontadini_6:    { from: 'bontadini',          to: 'fornet',             cx: 245, cy: 368, label: '#6 / #46',    lx: 236, ly: 368, diff: 'red',   title: 'Bontadini #6 & #46 (Bontadini → Fornet)', note: 'Wide-open 3,332 m highway reds with silky consistent gradient — lap Bontadini or link straight into #6.0.' },
+      p_fornet_60:      { from: 'fornet',             to: 'plan_maison',        cx: 274, cy: 456, label: '#6.0 / #47',  lx: 270, ly: 450, diff: 'red',   title: 'Fornet #6.0 & #47 (Fornet → Plan Maison)', note: 'Broad highway red back into Plan Maison hub. From Plan Maison, lap up, cross #4 to Pancheron, or take #5 home.' },
+      p_pm_home_5:      { from: 'plan_maison',        to: 'cervinia',           cx: 344, cy: 565, label: '#5 Home',     lx: 346, ly: 564, diff: 'red',   title: 'Piste #5 (Plan Maison → Cervinia)', note: 'Direct wide run home from Plan Maison. Keep speed across the final 200 m flat apron if afternoon snow softens.' },
+      p_plateau_6a:     { from: 'plateau_rosa',       to: 'bontadini',          cx: 375, cy: 332, label: '#6a Return',  lx: 375, ly: 332, diff: 'red',   title: 'Piste #6a (Plateau Rosa → Bontadini)', note: 'High-altitude return piste from the Swiss border back into Cervinia\'s Bontadini/Fornet highway bowl.' },
+      p_cime_goillet_70:{ from: 'cime_bianche',       to: 'lago_goillet',       cx: 558, cy: 465, label: '#7.0',        lx: 560, ly: 464, diff: 'red',   title: 'Lower Ventina #7.0 (Cime Bianche → Lago Goillet)', note: 'Open lower Ventina drop straight to the Goillet chair base to cross into Valtournenche.' },
+      p_goillet_home_700:{from: 'lago_goillet',       to: 'cervinia',           cx: 455, cy: 552, label: '#7.00 Home',  lx: 458, ly: 548, diff: 'red',   title: 'Lower Ventina #7.00 (Lago Goillet → Cervinia)', note: 'Long scenic red descending from Lago Goillet back to Breuil-Cervinia town.' },
+      p_cielo_21:       { from: 'cielo_alto',         to: 'cervinia',           cx: 365, cy: 632, label: '#21 / #16 (Trees)', lx: 365, ly: 636, diff: 'black', title: 'Cielo Alto #21 & #16/#16bis (Tree Line)', note: 'Cervinia\'s only tree-lined runs — steeper pitch and great contrast in Friday whiteout/snow, though narrower.' },
+
+      // Valtournenche (East of Colle Cime Bianche)
+      p_valt_10_11:     { from: 'colle_cime_bianche', to: 'bec_carre',          cx: 765, cy: 396, label: '#10 / #11',   lx: 765, ly: 394, diff: 'red',   title: 'Valtournenche #10 Du Col & #11 Gran Sometta', note: 'Wide, sunny reds dropping east off the Colle Cime Bianche ridge into Valtournenche.' },
+      p_valt_12_15:     { from: 'bec_carre',          to: 'salette',            cx: 868, cy: 500, label: '#12 / #15',   lx: 874, ly: 502, diff: 'red',   title: 'Bec Carré → Salette (#12 Gran Lago / #15)', note: 'Great wide carving down to Salette/Motta. Turn around at Salette to avoid the flat valley bottom!' },
+      p_sometta_ret_36: { from: 'colle_cime_bianche', to: 'lago_goillet',       cx: 642, cy: 472, label: '#36 / #37',   lx: 642, ly: 474, diff: 'red',   title: 'Gran Sometta Return (#36/#37 → Lago Goillet)', note: 'Wide sweeping red returning west from Colle Cime Bianche back into Lago Goillet → #7.00 into Cervinia!' },
+
+      // Zermatt (North of Border Ridge)
+      p_glacier_cross:  { from: 'plateau_rosa',       to: 'trockener_steg',     cx: 454, cy: 222, label: '#85/#80/#73', lx: 462, ly: 222, diff: 'warn',  title: 'Theodul Glacier Crossing (#85/#80/#73)', note: 'UNAVOIDABLE FLAT STRETCH: Fresh wax + point straight down the fall line until past Gandegg into Trockener Steg!' },
+      p_furggsattel_72: { from: 'furggsattel',        to: 'trockener_steg',     cx: 288, cy: 162, label: '#72 Furggsattel', lx: 280, ly: 158, diff: 'red', title: 'Furggsattel #72 (Prime Wide Glacier Run)', note: 'Widest, smoothest snowboard run in Zermatt! Loops cleanly back to the Furggsattel 6-pack at Trockener Steg.' },
+      p_ts_furgg_63:    { from: 'trockener_steg',     to: 'furgg',              cx: 326, cy: 138, label: '#63/#64/#65', lx: 312, ly: 134, diff: 'black', title: 'Trockener Steg → Furgg (#63/#64/#65)', note: 'Wide, steeper Swiss reds (feel like easy blacks!) dropping straight into Matterhorn Express at Furgg.' },
+      p_furgg_furi_50:  { from: 'furgg',              to: 'furi',               cx: 422, cy: 74,  label: '#50 / #51',   lx: 424, ly: 66,  diff: 'red',   title: 'Furgg → Furi (#50/#51 or Download Gondola)', note: 'Connects Furgg to Furi Valley (or download Matterhorn Express 1 stop to skip narrow lower sections before Riffelberg Express).' },
+      p_gorner_38:      { from: 'gornergrat',         to: 'riffelberg',         cx: 748, cy: 126, label: '#38 / #39',   lx: 762, ly: 124, diff: 'red',   title: 'Gifthittli Wide Reds (#38/#39 → Riffelberg)', note: 'Sunny, wide-open carving with iconic Matterhorn views and zero cat tracks — loops directly back to Gifthittli 6-pack.' },
+      p_km_exit_85:     { from: 'klein_matterhorn',   to: 'plateau_rosa',       cx: 438, cy: 264, label: '#85 Exit',    lx: 435, ly: 256, diff: 'red',   title: 'Klein Matterhorn → Plateau Rosa (#85)', note: 'Short high-glacier exit from Matterhorn Glacier Ride I back to Plateau Rosa (and #6a into Italy). Carry speed!' }
+    };
+
+    // Flat traps & Dec 15 closures
+    const TRAPS = [
+      { id: 't_glacier', x: 528, y: 196, kind: 'warn',   label: 'FLAT GLACIER',     title: 'Theodul Glacier Flat Stretch (#85/#80/#73)', note: 'Only unavoidable flat when crossing to Zermatt. Fresh wax + stay straight in fall line; skip all glacier T-bars.' },
+      { id: 't_ventina', x: 518, y: 362, kind: 'closed', label: '#7 UPPER CLOSED',  title: 'Upper Ventina (#7) Closed Dec 15', note: 'Upper #7 (Plateau Rosa → Cime Bianche Laghi) is currently closed; lower #7.0 and #7.00 are open.' },
+      { id: 't_pm_flat', x: 405, y: 518, kind: 'warn',   label: 'PM APRON FLAT',    title: 'Plan Maison Apron & Final #5 Run-In', note: 'Flat around magic carpets and bottom 200 m of #5 into town. Carry speed or drop #4 → Plan Torrette → #2 instead!' },
+      { id: 't_reine',   x: 882, y: 582, kind: 'warn',   label: 'SKIP VALLEY FLAT', title: 'Bottom of #1 Reine Blanche (Below Salette)', note: 'Long flat cat-track run-out to Valtournenche town. Turn around at Salette/Motta and lap Bec Carré!' },
+      { id: 't_zermatt', x: 910, y: 106, kind: 'warn',   label: 'CAT TRACKS',       title: 'Sunnegga / Patrullarve Cat Tracks', note: 'Linking to Sunnegga/Rothorn via Patrullarve involves narrow flat cat tracks and risks the 14:50 return cutoff.' }
+    ];
+
+    // =========================================================================
+    // 5 DISTINCT VALLEYS & REGIONS
+    // =========================================================================
+    const REGIONS = [
+      { id: 'full',            short: 'All 5 Regions',             country: 'IT + CH',               dot: '#94a3b8', elev: '1,524–3,883 m', desc: 'Full cross-border domain: 2 Italian valleys (Breuil-Cervinia + Valtournenche) south of the border ridge, and 3 Swiss Zermatt sectors north of the ridge.' },
+      { id: 'cervinia',        short: '🇮🇹 Breuil-Cervinia Bowl',   country: 'Italy · South Basin',   dot: '#10b981', elev: '2,050–3,480 m', desc: 'Main Italian bowl connected via Plan Maison (2,555 m) and Plan Torrette (2,471 m, linked by piste #4). Best wide carving: Pancheron + Bontadini/Fornet.' },
+      { id: 'valtournenche',   short: '🇮🇹 Valtournenche Valley',   country: 'Italy · East Valley',   dot: '#8b5cf6', elev: '1,524–3,090 m', desc: 'Separate valley east of Colle Cime Bianche ridge (3,090 m). Enter via Cime Bianche → #7.0 → Goillet chair; return via Gran Sometta (closes 15:50) → #36/#37 → Lago Goillet.' },
+      { id: 'zermatt_glacier', short: '🇨🇭 Zermatt Glacier / Furgg',country: 'Switzerland · NW Basin',dot: '#0ea5e9', elev: '1,867–3,883 m', desc: 'North of Plateau Rosa: Theodul Glacier (#85/#80/#73) → Trockener Steg → Furggsattel (#72) & #63–#65 to Furgg/Furi. Last return link: 14:50.' },
+      { id: 'gornergrat',      short: '🇨🇭 Zermatt Gornergrat',     country: 'Switzerland · Central', dot: '#06b6d4', elev: '2,582–3,089 m', desc: 'Across Gorner Gorge from Furi — ride Furi–Riffelberg Express gondola both ways and lap Gifthittli 6-pack (#38/#39) with zero cat tracks.' },
+      { id: 'sunnegga',        short: '🇨🇭 Sunnegga / Rothorn',     country: 'Switzerland · NE (Skip)',dot:'#f59e0b', elev: '2,288–3,103 m', desc: 'Separate NE valley across Findelbach. Skip on a Cervinia day trip to avoid Patrullarve cat tracks and protect your 14:50 return window.' }
+    ];
+
+    const FOCUS_BOXES = {
+      full:            '0 0 1040 690',
+      cervinia:        '10 285 620 395',
+      valtournenche:   '510 300 520 380',
+      zermatt:         '10 10 1020 325',
+      zermatt_glacier: '10 10 570 325',
+      gornergrat:      '455 10 435 285',
+      sunnegga:        '710 10 320 270'
+    };
+
+    // =========================================================================
+    // 4-DAY ITINERARY (EVERY STAGE IS STRICTLY CONNECTED: startNode -> ... -> endNode)
+    // =========================================================================
+    const DAYS = [
+      {
+        id: 'tue',
+        short: 'Tue Dec 15',
+        badge: 'Day 1 · Ease-In',
+        weather: '☀️ Clear · Warm (FL ~3,450 m) · Light wind 13 km/h',
+        snowNote: 'Firm AM corduroy, softening lower slopes PM',
+        options: [
+          {
+            id: 'tue_a',
+            name: 'Ease-In Cervinia (Recommended)',
+            focus: 'cervinia',
+            badgeText: '100% Connected · Gear Dial-In',
+            badgeClass: 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30',
+            subtitle: 'Continuous loop: Cretaz warm-up → Bontadini/Fornet highways → piste #4 across to Pancheron → #2 home.',
+            cutoff: 'No border crossing · Last lifts: Pancheron 15:50, Fornet/Bontadini 16:00, Plan Maison 16:50',
+            watchouts: [
+              'Notice the mid-mountain connection: ski #4 directly from Plan Maison into Plan Torrette to catch Pancheron without dropping to town.',
+              'Test rental boot fit & binding angles on Step 1 (Cretaz #2) while you are 5 minutes from town shops.',
+              'Finishing via Plan Torrette → #2 avoids the flatter bottom apron of #5 in warm afternoon snow.'
+            ],
+            stages: [
+              {
+                id: 's1', time: '09:00–10:45', title: 'Warm-Up & Rental Dial-In',
+                startNode: 'cervinia', endNode: 'cervinia',
+                lifts: ['l_cretaz'], pistes: ['p_cretaz_2'], nodes: ['cervinia','plan_torrette'],
+                chain: ['Breuil-Cervinia', '🚡 Cretaz', 'Plan Torrette', '⛷ #2 / #3.00 (lap 2–3x)', 'Breuil-Cervinia'],
+                desc: 'Start at Cretaz chair in town and take 2–3 wide, steady warm-up laps down #2/#3.00 back to Breuil-Cervinia to verify boots and bindings.'
+              },
+              {
+                id: 's2', time: '10:45–13:15', title: 'High-Altitude Wide Highway Laps',
+                startNode: 'cervinia', endNode: 'plan_maison',
+                lifts: ['l_plan_maison','l_fornet','l_bontadini'], pistes: ['p_bontadini_6','p_fornet_60'], nodes: ['cervinia','plan_maison','fornet','bontadini'],
+                chain: ['Breuil-Cervinia', '🚡 Plan Maison → Fornet → Bontadini', 'Bontadini (3,332 m)', '⛷ #6/#46 → #6.0/#47 (lap)', 'Plan Maison'],
+                desc: 'From town, ride Breuil–Plan Maison → Fornet → Bontadini. Lap wide highway reds #6/#46 and #6.0/#47, ending at Plan Maison for lunch.'
+              },
+              {
+                id: 's3', time: '13:15–15:45', title: 'Link #4 → Pancheron Carving → Home',
+                startNode: 'plan_maison', endNode: 'cervinia',
+                lifts: ['l_pancheron'], pistes: ['p_pm_to_pt_4','p_pancheron_24','p_cretaz_2'], nodes: ['plan_maison','plan_torrette','pancheron','cervinia'],
+                chain: ['Plan Maison', '⛷ #4 Link', 'Plan Torrette', '🚡 Pancheron', 'Pancheron Top', '⛷ #24/#26/#29 (lap)', 'Plan Torrette', '⛷ #2 / #3.00', 'Breuil-Cervinia'],
+                desc: 'From Plan Maison, ski #4 straight into Plan Torrette, ride Pancheron 6-pack for Cervinia\'s best carving laps (#24/#26/#29), then ride #2 home to town.'
+              }
+            ]
+          },
+          {
+            id: 'tue_b',
+            name: 'Bonus: Afternoon Zermatt Taste (Ikon)',
+            focus: 'full',
+            badgeText: 'Ikon Bonus · Watch 14:50!',
+            badgeClass: 'bg-sky-500/15 text-sky-400 border border-sky-500/30',
+            subtitle: 'Quick Cretaz check → ride straight up to Plateau Rosa → Furggsattel 6-pack laps → continuous glide home.',
+            cutoff: 'HARD CUTOFF: Leave Trockener Steg on Glacier Ride I by 14:15 (Official Zermatt→Cervinia last link 14:50!)',
+            watchouts: [
+              'Only cross if rental boots/bindings feel 100% dialed after Step 1.',
+              'Carry fresh wax & point straight down #85/#80/#73 across Theodul Glacier to Trockener Steg.',
+              'Leave Trockener Steg by 14:15 — missing the 14:50 link means a 3+ hr taxi around the border.'
+            ],
+            stages: [
+              {
+                id: 's1', time: '09:00–10:45', title: 'Cretaz Check → Up to Plan Maison',
+                startNode: 'cervinia', endNode: 'plan_maison',
+                lifts: ['l_cretaz','l_plan_maison'], pistes: ['p_cretaz_2'], nodes: ['cervinia','plan_torrette','plan_maison'],
+                chain: ['Breuil-Cervinia', '🚡 Cretaz', 'Plan Torrette', '⛷ #2 (1–2 laps)', 'Breuil-Cervinia', '🚡 Plan Maison', 'Plan Maison'],
+                desc: 'Do 1–2 fast gear-check laps on Cretaz #2 back to town, then ride Breuil–Plan Maison up to Plan Maison.'
+              },
+              {
+                id: 's2', time: '10:45–14:15', title: 'Plateau Rosa → Furggsattel 6-Pack',
+                startNode: 'plan_maison', endNode: 'trockener_steg',
+                lifts: ['l_cime','l_plateau','l_furggsattel'], pistes: ['p_glacier_cross','p_furggsattel_72'], nodes: ['plan_maison','cime_bianche','plateau_rosa','trockener_steg','furggsattel'],
+                chain: ['Plan Maison', '🚡 Cime Bianche → Plateau Rosa', 'Plateau Rosa', '⛷ #85/#80/#73', 'Trockener Steg', '🚡 Furggsattel', '⛷ #72 (lap)', 'Trockener Steg'],
+                desc: 'Cross Plateau Rosa, keep speed down the glacier into Trockener Steg, and lap Furggsattel #72 — Zermatt\'s widest glacier carving run.'
+              },
+              {
+                id: 's3', time: '14:15–15:45', title: 'Beat Cutoff + Top-to-Bottom Home',
+                startNode: 'trockener_steg', endNode: 'cervinia',
+                lifts: ['l_glacier_ride'], pistes: ['p_km_exit_85','p_plateau_6a','p_bontadini_6','p_fornet_60','p_pm_home_5'], nodes: ['trockener_steg','klein_matterhorn','plateau_rosa','bontadini','fornet','plan_maison','cervinia'],
+                chain: ['Trockener Steg', '🚡 Glacier Ride I', 'Klein Matterhorn', '⛷ #85 → #6a → #6 → #6.0 → #5', 'Breuil-Cervinia'],
+                desc: 'Board Glacier Ride I by 14:15, glide out to Plateau Rosa, and ride one continuous top-to-bottom descent (#6a→#6→#6.0→#5) back into Cervinia.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'wed',
+        short: 'Wed Dec 16',
+        badge: 'Day 2 · Zermatt Prime',
+        weather: '☀️ Clear / Partly Cloudy · Mild · Light wind 8–13 km/h',
+        snowNote: 'Best bluebird visibility window of the trip!',
+        options: [
+          {
+            id: 'wed_a',
+            name: 'Zermatt Wide-Carving Loop (Glacier + Gornergrat)',
+            focus: 'zermatt',
+            badgeText: 'Bluebird · No Cat Tracks',
+            badgeClass: 'bg-sky-500/15 text-sky-400 border border-sky-500/30',
+            subtitle: 'Seamless Swiss loop: Plateau Rosa → Furggsattel & #63–#65 → Riffelberg Express hop → Gifthittli → Gondola return.',
+            cutoff: 'HARD CUTOFF: Download Riffelberg Exp by 13:40 → Glacier Ride I at Trockener Steg by 14:20 (Last link 14:50!)',
+            watchouts: [
+              'Catch the 08:30 Plan Maison cable car so you cross Plateau Rosa right around 09:15.',
+              'Ride Furi–Riffelberg Express gondola BOTH ways across Gorner Gorge to avoid all narrow valley cat tracks.',
+              'Skip Sunnegga/Rothorn so you never sweat the 14:50 return cutoff.'
+            ],
+            stages: [
+              {
+                id: 's1', time: '08:30–10:00', title: 'Early Border Crossing to Trockener Steg',
+                startNode: 'cervinia', endNode: 'trockener_steg',
+                lifts: ['l_plan_maison','l_cime','l_plateau'], pistes: ['p_glacier_cross'], nodes: ['cervinia','plan_maison','cime_bianche','plateau_rosa','trockener_steg'],
+                chain: ['Breuil-Cervinia', '🚡 Plan Maison → Cime Bianche → Plateau Rosa', 'Plateau Rosa', '⛷ #85/#80/#73', 'Trockener Steg'],
+                desc: 'Take the 3 Italian lifts straight to Plateau Rosa, then point straight across Theodul Glacier (#85/#80/#73) into Trockener Steg.'
+              },
+              {
+                id: 's2', time: '10:00–12:00', title: 'Furggsattel + Trockener Steg Steep Reds',
+                startNode: 'trockener_steg', endNode: 'furgg',
+                lifts: ['l_furggsattel','l_mex_furgg_ts'], pistes: ['p_furggsattel_72','p_ts_furgg_63'], nodes: ['trockener_steg','furggsattel','furgg'],
+                chain: ['Trockener Steg', '🚡 Furggsattel', '⛷ #72 (lap)', 'Trockener Steg', '⛷ #63/#64/#65 ↔ 🚡 Matterhorn Exp', 'Furgg'],
+                desc: 'Lap Furggsattel #72 and Zermatt\'s wide steep reds #63/#64/#65 down to Furgg (easy-black feel), finishing Step 2 at Furgg.'
+              },
+              {
+                id: 's3', time: '12:00–13:40', title: 'Gorner Gorge Gondola → Gifthittli Laps',
+                startNode: 'furgg', endNode: 'riffelberg',
+                lifts: ['l_riffel_up','l_gifthittli'], pistes: ['p_furgg_furi_50','p_gorner_38'], nodes: ['furgg','furi','riffelberg','gornergrat'],
+                chain: ['Furgg', '⛷ #50/#51 (or download)', 'Furi', '🚡 Riffelberg Exp', 'Riffelberg', '🚡 Gifthittli', '⛷ #38/#39 (lap)', 'Riffelberg'],
+                desc: 'Drop/download to Furi, hop across Gorner Gorge on Riffelberg Express, grab lunch, and lap wide sunny Gifthittli reds (#38/#39) back to Riffelberg.'
+              },
+              {
+                id: 's4', time: '13:40–15:45', title: 'Gondola Chain Return → Cervinia Descent',
+                startNode: 'riffelberg', endNode: 'cervinia',
+                lifts: ['l_riffel_down','l_mex_furi_furgg','l_mex_furgg_ts','l_glacier_ride'], pistes: ['p_km_exit_85','p_plateau_6a','p_bontadini_6','p_fornet_60','p_pm_home_5'], nodes: ['riffelberg','furi','furgg','trockener_steg','klein_matterhorn','plateau_rosa','bontadini','fornet','plan_maison','cervinia'],
+                chain: ['Riffelberg', '🚡 Download to Furi', '🚡 Matterhorn Exp → TS', '🚡 Glacier Ride I', 'Klein Matterhorn', '⛷ #85 → #6a → #6 → #6.0 → #5', 'Breuil-Cervinia'],
+                desc: 'Download Riffelberg Express by 13:40, ride Matterhorn Express → Glacier Ride I (by 14:20), and cruise #6a→#6→#6.0→#5 all the way home!'
+              }
+            ]
+          },
+          {
+            id: 'wed_b',
+            name: 'Zermatt Pure Glacier & Steep-Red Laps',
+            focus: 'zermatt_glacier',
+            badgeText: 'Zero Transit · Max Vert',
+            badgeClass: 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30',
+            subtitle: 'Skip the Furi/Gornergrat transfer and hammer Furggsattel + #63/#64/#65 all day with a late Pancheron finisher.',
+            cutoff: 'HARD CUTOFF: Board Glacier Ride I at Trockener Steg by 14:20 (Last link 14:50!)',
+            watchouts: [
+              'Zero transfers down to Furi — maximum vertical on Zermatt\'s widest, best-snow runs.',
+              'Smooth return right into Cervinia via #6a → #6 → #6.0 → #4 → Pancheron if legs still want more!'
+            ],
+            stages: [
+              {
+                id: 's1', time: '08:45–10:15', title: 'Cross Plateau Rosa to Trockener Steg',
+                startNode: 'cervinia', endNode: 'trockener_steg',
+                lifts: ['l_plan_maison','l_cime','l_plateau'], pistes: ['p_glacier_cross'], nodes: ['cervinia','plan_maison','cime_bianche','plateau_rosa','trockener_steg'],
+                chain: ['Breuil-Cervinia', '🚡 Plan Maison → Cime Bianche → Plateau Rosa', 'Plateau Rosa', '⛷ #85/#80/#73', 'Trockener Steg'],
+                desc: 'Ride straight to Plateau Rosa and carry speed across the Theodul Glacier into Trockener Steg.'
+              },
+              {
+                id: 's2', time: '10:15–14:20', title: 'Non-Stop Furggsattel + #63/#64/#65 Laps',
+                startNode: 'trockener_steg', endNode: 'trockener_steg',
+                lifts: ['l_furggsattel','l_mex_furgg_ts'], pistes: ['p_furggsattel_72','p_ts_furgg_63'], nodes: ['trockener_steg','furggsattel','furgg'],
+                chain: ['Trockener Steg', '🚡 Furggsattel ↔ ⛷ #72', '⛷ #63/#64/#65 → Furgg ↔ 🚡 Matterhorn Exp', 'Trockener Steg'],
+                desc: 'Alternate wide glacier carving on Furggsattel #72 with sporty steep-red laps (#63/#64/#65) down to Furgg and back up Matterhorn Express.'
+              },
+              {
+                id: 's3', time: '14:20–15:50', title: 'Glacier Return → #4 → Pancheron Finisher',
+                startNode: 'trockener_steg', endNode: 'cervinia',
+                lifts: ['l_glacier_ride','l_pancheron'], pistes: ['p_km_exit_85','p_plateau_6a','p_bontadini_6','p_fornet_60','p_pm_to_pt_4','p_pancheron_24','p_cretaz_2'], nodes: ['trockener_steg','klein_matterhorn','plateau_rosa','bontadini','fornet','plan_maison','plan_torrette','pancheron','cervinia'],
+                chain: ['Trockener Steg', '🚡 Glacier Ride I', '⛷ #85 → #6a → #6 → #6.0 → #4', 'Plan Torrette', '🚡 Pancheron → ⛷ #24 → #2', 'Breuil-Cervinia'],
+                desc: 'Cross back to Cervinia, link #4 from Plan Maison into Plan Torrette for a final Pancheron #24 lap (before 15:50), then drop #2 into town.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'thu',
+        short: 'Thu Dec 17',
+        badge: 'Day 3 · Cooling',
+        weather: '⛅ Partly Cloudy → Overcast PM · Cooling (FL 2,700→2,000 m)',
+        snowNote: 'Colder, crisp snow · New snowfall begins late evening',
+        options: [
+          {
+            id: 'thu_a',
+            name: 'Option A: Valtournenche Upper Bowls (Exact Goillet Loop)',
+            focus: 'valtournenche',
+            badgeText: 'Wide Sunny Reds · No Flats',
+            badgeClass: 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30',
+            subtitle: 'Exact ridge crossing: Cime Bianche → #7.0 → Lago Goillet → Goillet chair → Bec Carré/Salette laps → Gran Sometta → #36/#37 → #7.00 home.',
+            cutoff: 'Return lift Gran Sometta closes 15:50 · Bec Carré closes 15:45 (start back by 14:15–14:30)',
+            watchouts: [
+              'Notice the real Goillet gateway: you ski #7.0 DOWN from Cime Bianche Laghi to Lago Goillet (2,516 m), then ride Goillet chair UP to Colle Cime Bianche.',
+              'Turn around at Salette / Motta — skip the flat bottom of #1 Reine Blanche into Valtournenche town.',
+              'Return via Gran Sometta → #36/#37 right back to Lago Goillet → #7.00 all the way home!'
+            ],
+            stages: [
+              {
+                id: 's1', time: '09:00–10:15', title: 'Cime Bianche → #7.0 → Goillet Ridge Link',
+                startNode: 'cervinia', endNode: 'colle_cime_bianche',
+                lifts: ['l_plan_maison','l_cime','l_goillet'], pistes: ['p_cime_goillet_70'], nodes: ['cervinia','plan_maison','cime_bianche','lago_goillet','colle_cime_bianche'],
+                chain: ['Breuil-Cervinia', '🚡 Plan Maison → Cime Bianche', '⛷ #7.0', 'Lago Goillet', '🚡 Goillet Chair', 'Colle Cime Bianche'],
+                desc: 'Ride up to Cime Bianche Laghi, ski lower Ventina #7.0 down to Lago Goillet base, and ride Goillet chair up onto the Colle Cime Bianche ridge.'
+              },
+              {
+                id: 's2', time: '10:15–14:15', title: 'Bec Carré & Salette Wide Laps + Lunch',
+                startNode: 'colle_cime_bianche', endNode: 'bec_carre',
+                lifts: ['l_motta_bec'], pistes: ['p_valt_10_11','p_valt_12_15'], nodes: ['colle_cime_bianche','bec_carre','salette'],
+                chain: ['Colle Cime Bianche', '⛷ #10/#11', 'Bec Carré', '⛷ #12/#15', 'Salette / Motta', '🚡 Motta + Bec Carré (lap)', 'Bec Carré'],
+                desc: 'Drop east into Valtournenche on #10/#11, then lap wide sunny #12/#15 between Bec Carré and Salette/Motta (skipping the flat valley bottom below Salette).'
+              },
+              {
+                id: 's3', time: '14:15–15:45', title: 'Gran Sometta Return → #36/#37 → #7.00 Home',
+                startNode: 'bec_carre', endNode: 'cervinia',
+                lifts: ['l_gransometta'], pistes: ['p_sometta_ret_36','p_goillet_home_700'], nodes: ['bec_carre','colle_cime_bianche','lago_goillet','cervinia'],
+                chain: ['Bec Carré', '🚡 Gran Sometta (before 15:50)', 'Colle Cime Bianche', '⛷ #36/#37', 'Lago Goillet', '⛷ #7.00', 'Breuil-Cervinia'],
+                desc: 'Ride Gran Sometta chair back up onto Colle Cime Bianche, drop west down wide #36/#37 to Lago Goillet, and cruise #7.00 straight into Breuil-Cervinia.'
+              }
+            ]
+          },
+          {
+            id: 'thu_b',
+            name: 'Option B: Zermatt Round 2 (Crisp Morning Window)',
+            focus: 'zermatt',
+            badgeText: 'Ikon Repeat · Return Early',
+            badgeClass: 'bg-sky-500/15 text-sky-400 border border-sky-500/30',
+            subtitle: 'Use Ikon for a colder, chalky Zermatt morning on Furggsattel + #63–#65 before evening snow arrives.',
+            cutoff: 'Clouds thicken late PM — board Glacier Ride I at Trockener Steg by 13:45–14:00!',
+            watchouts: [
+              'Colder temps keep snow fast and chalky all morning — zero afternoon slush.',
+              'Leave Trockener Steg 30 min earlier than Wednesday (13:45–14:00) ahead of incoming storm clouds.'
+            ],
+            stages: [
+              {
+                id: 's1', time: '08:30–10:00', title: 'Early Crossing to Crisp Swiss Snow',
+                startNode: 'cervinia', endNode: 'trockener_steg',
+                lifts: ['l_plan_maison','l_cime','l_plateau'], pistes: ['p_glacier_cross'], nodes: ['cervinia','plan_maison','cime_bianche','plateau_rosa','trockener_steg'],
+                chain: ['Breuil-Cervinia', '🚡 Plan Maison → Cime Bianche → Plateau Rosa', '⛷ #85/#80/#73', 'Trockener Steg'],
+                desc: 'Beat afternoon clouds by taking first lifts up to Plateau Rosa and gliding across the glacier into Trockener Steg.'
+              },
+              {
+                id: 's2', time: '10:00–13:45', title: 'Furggsattel + #63/#64/#65 Encore',
+                startNode: 'trockener_steg', endNode: 'trockener_steg',
+                lifts: ['l_furggsattel','l_mex_furgg_ts'], pistes: ['p_furggsattel_72','p_ts_furgg_63'], nodes: ['trockener_steg','furggsattel','furgg'],
+                chain: ['Trockener Steg', '🚡 Furggsattel ↔ ⛷ #72', '⛷ #63/#64/#65 → Furgg ↔ 🚡 Matterhorn Exp', 'Trockener Steg'],
+                desc: 'Hammer wide chalky laps on Furggsattel #72 and #63/#64/#65 to Furgg without worrying about crossing Gorner Gorge.'
+              },
+              {
+                id: 's3', time: '13:45–15:15', title: 'Early Return Ahead of Clouds',
+                startNode: 'trockener_steg', endNode: 'cervinia',
+                lifts: ['l_glacier_ride'], pistes: ['p_km_exit_85','p_plateau_6a','p_bontadini_6','p_fornet_60','p_pm_home_5'], nodes: ['trockener_steg','klein_matterhorn','plateau_rosa','bontadini','fornet','plan_maison','cervinia'],
+                chain: ['Trockener Steg', '🚡 Glacier Ride I', 'Klein Matterhorn', '⛷ #85 → #6a → #6 → #6.0 → #5', 'Breuil-Cervinia'],
+                desc: 'Cross back early before the storm clouds lower onto the border ridge, then cruise all the way down into Cervinia.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'fri',
+        short: 'Fri Dec 18',
+        badge: 'Day 4 · Finale',
+        weather: '❄️ Snowing (10–15 cm) · Cold (-6°C to -11°C) · Light wind',
+        snowNote: 'Final riding day! Fresh winter snow all day · Drop rentals before Sat AM departure',
+        options: [
+          {
+            id: 'fri_a',
+            name: 'Fresh-Snow Wide Finale + Gear Return',
+            focus: 'cervinia',
+            badgeText: '10–15 cm Fresh · Finale',
+            badgeClass: 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30',
+            subtitle: 'Stay Italian-side on steeper wide fall-line runs (Pancheron + Fornet) so fresh snow never stalls your board, finishing right at rental drop-off.',
+            cutoff: 'Stay on Italian lifts · Finish by 15:00–15:30 for relaxed rental drop-off before Sat AM departure',
+            watchouts: [
+              'Wear low-light / rose or yellow lenses — Cervinia is mostly above treeline.',
+              'Skip Zermatt on your final day: treeless glacier gets whiteout fast in snow and cross-border links can shut unexpectedly.',
+              'Finishing via Plan Torrette → #2/#3.00 drops you right next to Breuil-Cervinia rental shops.'
+            ],
+            stages: [
+              {
+                id: 's1', time: '09:00–11:30', title: 'First Tracks on Cretaz & Pancheron',
+                startNode: 'cervinia', endNode: 'cervinia',
+                lifts: ['l_cretaz','l_pancheron'], pistes: ['p_pancheron_24','p_cretaz_2'], nodes: ['cervinia','plan_torrette','pancheron'],
+                chain: ['Breuil-Cervinia', '🚡 Cretaz → Plan Torrette', '🚡 Pancheron ↔ ⛷ #24/#26/#29 (lap)', '⛷ #2', 'Breuil-Cervinia'],
+                desc: 'Start on Cretaz → Pancheron (#24/#26/#29) where steeper pitch floats smoothly in 10–15 cm fresh snow; drop #2 to town before lunch.'
+              },
+              {
+                id: 's2', time: '11:30–14:00', title: 'Fornet Soft-Snow Cruising (If Clouds Lift)',
+                startNode: 'cervinia', endNode: 'plan_maison',
+                lifts: ['l_plan_maison','l_fornet'], pistes: ['p_fornet_60'], nodes: ['cervinia','plan_maison','fornet'],
+                chain: ['Breuil-Cervinia', '🚡 Plan Maison → Fornet', '⛷ #6.0 / #47 (lap)', 'Plan Maison'],
+                desc: 'Ride Breuil–Plan Maison → Fornet for wide surfy soft-snow laps on #6.0/#47 back into Plan Maison.'
+              },
+              {
+                id: 's3', time: '14:00–15:15', title: 'Link #4 → Final #2 Run + Rental Return',
+                startNode: 'plan_maison', endNode: 'cervinia',
+                lifts: [], pistes: ['p_pm_to_pt_4','p_cretaz_2'], nodes: ['plan_maison','plan_torrette','cervinia'],
+                chain: ['Plan Maison', '⛷ #4 Link', 'Plan Torrette', '⛷ #2 / #3.00', 'Breuil-Cervinia (Rental Return)'],
+                desc: 'Ski #4 across to Plan Torrette and take your final run down #2/#3.00 into Breuil-Cervinia (faster than #5 in fresh snow) to return boots & boards stress-free.'
+              }
+            ]
+          },
+          {
+            id: 'fri_b',
+            name: 'Whiteout Backup: Cielo Alto Trees + Gear Return',
+            focus: 'cervinia',
+            badgeText: 'Storm Contrast · Trees',
+            badgeClass: 'bg-amber-500/15 text-amber-500 border border-amber-500/30',
+            subtitle: 'If upper Cervinia whites out completely, lap Cielo Alto trees (#21/#16) first, then move to Cretaz/Pancheron and drop rentals before Sat AM departure.',
+            cutoff: 'Cielo Alto closes 16:15 · Pancheron 15:50 · Aim to finish by 15:15 for rental drop-off',
+            watchouts: [
+              'Cielo Alto (#21/#16) is narrower than main Cervinia, BUT it is the ONLY tree-lined zone for storm depth perception.',
+              'Steeper fall line on #21 keeps snowboards gliding smoothly in deeper fresh snow and drops right back toward town.'
+            ],
+            stages: [
+              {
+                id: 's1', time: '09:00–12:00', title: 'Cielo Alto Tree-Lined Storm Laps',
+                startNode: 'cervinia', endNode: 'cervinia',
+                lifts: ['l_cielo'], pistes: ['p_cielo_21'], nodes: ['cervinia','cielo_alto'],
+                chain: ['Breuil-Cervinia', '🚡 Cielo Alto Chair', 'Cielo Alto Top', '⛷ #21 / #16 (lap in trees)', 'Breuil-Cervinia'],
+                desc: 'Ride Cielo Alto chair from town and lap #21 and #16/#16bis — sheltered from wind with tree contrast in heavy snow.'
+              },
+              {
+                id: 's2', time: '12:00–15:15', title: 'Cretaz & Pancheron Finale + Rental Return',
+                startNode: 'cervinia', endNode: 'cervinia',
+                lifts: ['l_cretaz','l_pancheron'], pistes: ['p_pancheron_24','p_cretaz_2'], nodes: ['cervinia','plan_torrette','pancheron'],
+                chain: ['Breuil-Cervinia', '🚡 Cretaz', 'Plan Torrette', '🚡 Pancheron ↔ ⛷ #24', '⛷ #2', 'Breuil-Cervinia (Rental Return)'],
+                desc: 'After a warm town lunch, ride Cretaz up to Plan Torrette for final laps on Pancheron #24 (or #2 if visibility stays low) and return rentals before leaving Saturday morning.'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // REAL-TIME MOUNTAIN CLOCK & CUTOFF ENGINE (Europe/Rome = CET / Zermatt Time)
+    // =========================================================================
+    const DAY_DATES = {
+      tue: '2026-12-15',
+      wed: '2026-12-16',
+      thu: '2026-12-17',
+      fri: '2026-12-18'
+    };
+
+    const OPTION_CUTOFFS = {
+      tue_a: [
+        { time: '15:50', label: 'Pancheron closes', hard: false },
+        { time: '16:00', label: 'Fornet / Bontadini / Cretaz close', hard: false }
+      ],
+      tue_b: [
+        { time: '14:15', label: 'Board Glacier Ride I at Trockener Steg', hard: false },
+        { time: '14:50', label: 'Zermatt → Cervinia HARD cutoff', hard: true }
+      ],
+      wed_a: [
+        { time: '13:40', label: 'Download Riffelberg Express', hard: false },
+        { time: '14:20', label: 'Board Glacier Ride I at Trockener Steg', hard: false },
+        { time: '14:50', label: 'Zermatt → Cervinia HARD cutoff', hard: true }
+      ],
+      wed_b: [
+        { time: '14:20', label: 'Board Glacier Ride I at Trockener Steg', hard: false },
+        { time: '14:50', label: 'Zermatt → Cervinia HARD cutoff', hard: true }
+      ],
+      thu_a: [
+        { time: '15:45', label: 'Bec Carré closes', hard: false },
+        { time: '15:50', label: 'Gran Sometta return to Cervinia closes', hard: true }
+      ],
+      thu_b: [
+        { time: '13:45', label: 'Early return at Trockener Steg (clouds)', hard: false },
+        { time: '14:50', label: 'Zermatt → Cervinia HARD cutoff', hard: true }
+      ],
+      fri_a: [
+        { time: '15:15', label: 'Wrap up for rental drop-off', hard: false },
+        { time: '15:50', label: 'Pancheron closes', hard: false }
+      ],
+      fri_b: [
+        { time: '15:15', label: 'Wrap up for rental drop-off', hard: false },
+        { time: '16:15', label: 'Cielo Alto closes', hard: false }
+      ]
+    };
+
+    function toMin(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function parseRange(rangeStr) {
+      const m = rangeStr && rangeStr.match(/(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/);
+      if (!m) return null;
+      return [toMin(m[1]), toMin(m[2])];
+    }
+
+    function fmtDuration(mins) {
+      const abs = Math.max(0, Math.round(mins));
+      const h = Math.floor(abs / 60);
+      const m = abs % 60;
+      if (h === 0) return `${m}m`;
+      return m === 0 ? `${h}h` : `${h}h ${m}m`;
+    }
+
+    function getMountainNow() {
+      const d = new Date();
+      try {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Rome',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', weekday: 'short',
+          hour12: false
+        }).formatToParts(d);
+        const map = {};
+        parts.forEach(p => { map[p.type] = p.value; });
+        const hh = map.hour === '24' ? '00' : map.hour;
+        const isoDate = `${map.year}-${map.month}-${map.day}`;
+        const timeStr = `${hh}:${map.minute}`;
+        const prettyDate = `${map.weekday} ${new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', month: 'short', day: 'numeric' }).format(d)}`;
+        return { isoDate, timeStr, minutes: Number(hh) * 60 + Number(map.minute), prettyDate };
+      } catch (e) {
+        const isoDate = d.toISOString().slice(0, 10);
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return { isoDate, timeStr: `${hh}:${mm}`, minutes: d.getHours() * 60 + d.getMinutes(), prettyDate: d.toDateString().slice(0, 10) };
+      }
+    }
+
+    function getTodayDayIndex(now) {
+      return DAYS.findIndex(d => DAY_DATES[d.id] === now.isoDate);
+    }
+
+    function getStageTimingStatus(stage, dayId, now) {
+      const dayIso = DAY_DATES[dayId];
+      if (dayIso < now.isoDate) return { kind: 'past', label: 'Past' };
+      if (dayIso > now.isoDate) return { kind: 'future', label: '' };
+      const rng = parseRange(stage.time);
+      if (!rng) return { kind: 'future', label: '' };
+      const [start, end] = rng;
+      if (now.minutes >= start && now.minutes < end) {
+        return { kind: 'now', label: `NOW · ${fmtDuration(end - now.minutes)} left` };
+      }
+      if (now.minutes >= end) {
+        return { kind: 'done', label: 'Done' };
+      }
+      return { kind: 'upcoming', label: `In ${fmtDuration(start - now.minutes)}` };
+    }
+
+    function getLiveLiftStatus(hoursStr, now) {
+      const rng = parseRange(hoursStr);
+      if (!rng) return null;
+      const [openM, closeM] = rng;
+      if (now.minutes < openM) return { text: `Opens in ${fmtDuration(openM - now.minutes)} (${hoursStr.slice(0,5)})`, tone: 'text-[var(--muted-foreground)]' };
+      if (now.minutes >= closeM) return { text: 'Closed now (CET)', tone: 'text-rose-400' };
+      const left = closeM - now.minutes;
+      if (left <= 30) return { text: `⚠ Closing in ${fmtDuration(left)}`, tone: 'text-amber-500' };
+      return { text: `● Open now · ${fmtDuration(left)} left`, tone: 'text-emerald-500' };
+    }
+
+    // =========================================================================
+    // THEME HANDLING (System light/dark + two-state <meta name="color-scheme"> override)
+    // =========================================================================
+    const darkMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function getSystemScheme() {
+      return darkMedia && darkMedia.matches ? 'dark' : 'light';
+    }
+
+    function getEffectiveScheme() {
+      if (document.documentElement.classList.contains('light')) return 'light';
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      const val = meta ? meta.content.trim() : 'light dark';
+      if (val === 'light' || val === 'dark') return val;
+      return getSystemScheme();
+    }
+
+    function isLightMode() {
+      return getEffectiveScheme() === 'light';
+    }
+
+    function syncThemeMeta() {
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.content = isLightMode() ? '#f8fafc' : '#0b1320';
+      }
+    }
+
+    function toggleColorScheme() {
+      const current = getEffectiveScheme();
+      const target = current === 'dark' ? 'light' : 'dark';
+      const system = getSystemScheme();
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      document.documentElement.classList.remove('light');
+
+      try {
+        if (target === system) {
+          localStorage.removeItem('color-scheme');
+          if (meta) meta.content = 'light dark';
+        } else {
+          localStorage.setItem('color-scheme', target);
+          if (meta) meta.content = target;
+        }
+      } catch (e) {
+        if (meta) meta.content = target;
+      }
+
+      syncThemeMeta();
+      renderMap();
+    }
+
+    if (darkMedia && darkMedia.addEventListener) {
+      darkMedia.addEventListener('change', () => {
+        syncThemeMeta();
+        renderMap();
+      });
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'color-scheme') {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) {
+          meta.content = (e.newValue === 'light' || e.newValue === 'dark') ? e.newValue : 'light dark';
+        }
+        syncThemeMeta();
+        renderMap();
+      }
+    });
+
+    // =========================================================================
+    // STATE (Auto-selects today's date in CET; routes stay uncollapsed by default)
+    // =========================================================================
+    const initialNow = getMountainNow();
+    const initialTodayIdx = getTodayDayIndex(initialNow);
+
+    let state = {
+      dayIndex: initialTodayIdx >= 0 ? initialTodayIdx : (initialNow.isoDate > '2026-12-18' ? DAYS.length - 1 : 0),
+      optionIndex: 0,
+      stageId: 'all',
+      showFlats: true,
+      focusMode: 'full'
+    };
+
+    function getActiveDay() { return DAYS[state.dayIndex]; }
+    function getActiveOption() { return getActiveDay().options[state.optionIndex]; }
+
+    // Map each active lift/piste/node to the stage indices that use it
+    function buildActiveLookup() {
+      const opt = getActiveOption();
+      const liftSteps = {};  // liftId -> [stepIdx, ...]
+      const pisteSteps = {}; // pisteId -> [stepIdx, ...]
+      const nodeSteps = {};  // nodeId -> [stepIdx, ...]
+
+      opt.stages.forEach((s, idx) => {
+        if (state.stageId !== 'all' && state.stageId !== s.id) return;
+        s.lifts.forEach(id => { (liftSteps[id] = liftSteps[id] || []).push(idx); });
+        s.pistes.forEach(id => { (pisteSteps[id] = pisteSteps[id] || []).push(idx); });
+        s.nodes.forEach(id => { (nodeSteps[id] = nodeSteps[id] || []).push(idx); });
+      });
+      return { liftSteps, pisteSteps, nodeSteps };
+    }
+
+    // =========================================================================
+    // SCREEN WAKE LOCK (Keeps phone awake while Live GPS is active)
+    // =========================================================================
+    let wakeLockSentinel = null;
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+      } catch (e) {}
+    }
+    function releaseWakeLock() {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && gpsState.mode === 'live') {
+        requestWakeLock();
+      }
+    });
+
+    // =========================================================================
+    // LIVE GPS ENGINE: WGS-84 Haversine, Schematic Projection, Route Matching & Simulator
+    // =========================================================================
+    let gpsState = {
+      mode: 'off',      // 'off' | 'live' | 'demo' | 'sim'
+      watchId: null,
+      simTimer: null,
+      simWaypoints: [],
+      simIndex: 0,
+      pos: null,        // { lat, lon, alt, acc, ts, label? }
+      error: null,
+      analysis: null
+    };
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function projectPointToGeoSegment(lat, lon, aLat, aLon, bLat, bLon) {
+      const cosLat = Math.cos(((aLat + bLat) * 0.5) * Math.PI / 180);
+      const mLat = 111132;
+      const mLon = 111320 * cosLat;
+      const px = (lon - aLon) * mLon;
+      const py = (lat - aLat) * mLat;
+      const bx = (bLon - aLon) * mLon;
+      const by = (bLat - aLat) * mLat;
+      const lenSq = bx * bx + by * by;
+      let t = lenSq > 1e-6 ? (px * bx + py * by) / lenSq : 0;
+      t = Math.max(0, Math.min(1, t));
+      const dx = px - t * bx;
+      const dy = py - t * by;
+      return { t, distM: Math.hypot(dx, dy) };
+    }
+
+    function evalEdgeSvgPoint(kind, obj, t) {
+      const a = STATIONS[obj.from], b = STATIONS[obj.to];
+      if (kind === 'piste') {
+        const u = 1 - t;
+        return {
+          x: u * u * a.x + 2 * u * t * obj.cx + t * t * b.x,
+          y: u * u * a.y + 2 * u * t * obj.cy + t * t * b.y
+        };
+      }
+      if (obj.curveOffset) {
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2 + obj.curveOffset;
+        const u = 1 - t;
+        return {
+          x: u * u * a.x + 2 * u * t * mx + t * t * b.x,
+          y: u * u * a.y + 2 * u * t * my + t * t * b.y
+        };
+      }
+      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    }
+
+    function fmtMeters(m) {
+      if (m == null || !isFinite(m)) return '—';
+      if (m >= 1000) return `${(m / 1000).toFixed(2)} km`;
+      return `${Math.round(m)} m`;
+    }
+
+    function projectGpsToMap(lat, lon) {
+      const stationList = Object.values(STATIONS);
+      const dists = stationList.map(st => ({
+        st,
+        d: haversineMeters(lat, lon, st.lat, st.lon)
+      })).sort((a, b) => a.d - b.d);
+
+      const nearest = dists[0].st;
+      const minDistM = dists[0].d;
+
+      // More than 7.5 km from any Cervinia/Valtournenche/Zermatt station = outside resort
+      if (minDistM > 7500) {
+        const distCervinia = haversineMeters(lat, lon, STATIONS.cervinia.lat, STATIONS.cervinia.lon);
+        return { onMountain: false, nearest, minDistM, distCervinia, x: null, y: null, matchedSeg: null };
+      }
+
+      if (minDistM <= 45) {
+        return { onMountain: true, nearest, minDistM, x: nearest.x, y: nearest.y, matchedSeg: null };
+      }
+
+      // Smooth IDW over the 4 closest anchor stations
+      const topK = dists.slice(0, 4);
+      let wSum = 0, ix = 0, iy = 0;
+      topK.forEach(item => {
+        const w = 1 / Math.pow(item.d + 25, 2.4);
+        wSum += w;
+        ix += w * item.st.x;
+        iy += w * item.st.y;
+      });
+      let x = ix / wSum;
+      let y = iy / wSum;
+
+      // Snap smoothly onto a connecting piste or lift curve when riding between stations
+      const { liftSteps, pisteSteps } = buildActiveLookup();
+      let bestSeg = null;
+      const considerEdge = (kind, id, obj, isActive) => {
+        const a = STATIONS[obj.from], b = STATIONS[obj.to];
+        const seg = projectPointToGeoSegment(lat, lon, a.lat, a.lon, b.lat, b.lon);
+        if (seg.t < 0.04 || seg.t > 0.96 || seg.distM > 420) return;
+        const score = seg.distM - (isActive ? 45 : 0);
+        if (!bestSeg || score < bestSeg.score) {
+          bestSeg = { kind, id, obj, t: seg.t, distM: seg.distM, score, isActive };
+        }
+      };
+
+      Object.entries(PISTES).forEach(([id, p]) => considerEdge('piste', id, p, Boolean(pisteSteps[id])));
+      Object.entries(LIFTS).forEach(([id, l]) => considerEdge('lift', id, l, Boolean(liftSteps[id])));
+
+      if (bestSeg) {
+        const pt = evalEdgeSvgPoint(bestSeg.kind, bestSeg.obj, bestSeg.t);
+        const blend = bestSeg.distM <= 120 ? 1 : (420 - bestSeg.distM) / 300;
+        x = x * (1 - blend) + pt.x * blend;
+        y = y * (1 - blend) + pt.y * blend;
+      }
+
+      return {
+        onMountain: true,
+        nearest,
+        minDistM,
+        x: Math.max(18, Math.min(1022, x)),
+        y: Math.max(18, Math.min(672, y)),
+        matchedSeg: bestSeg
+      };
+    }
+
+    function analyzeGpsPosition(pos) {
+      if (!pos) return null;
+      const proj = projectGpsToMap(pos.lat, pos.lon);
+      const opt = getActiveOption();
+      const now = getMountainNow();
+      const regObj = REGIONS.find(r => r.id === proj.nearest.regionId);
+      const regionLabel = regObj ? regObj.short : (proj.nearest.side === 'CH' ? '🇨🇭 Zermatt' : '🇮🇹 Cervino');
+
+      if (!proj.onMountain) {
+        return {
+          ...proj,
+          status: 'outside',
+          regionLabel,
+          routeDistM: proj.distCervinia,
+          stepIdx: -1,
+          matchLabel: `${(proj.distCervinia / 1000).toFixed(1)} km from Breuil-Cervinia`,
+          rejoinStation: STATIONS.cervinia,
+          alert: null
+        };
+      }
+
+      // Check distance to every station, piste, and lift in the currently selected option
+      let bestRouteDist = Infinity;
+      let bestStepIdx = -1;
+      let matchLabel = '';
+      let nearestActiveStation = null;
+      let nearestActiveStationDist = Infinity;
+
+      opt.stages.forEach((st, idx) => {
+        st.nodes.forEach(nid => {
+          const s = STATIONS[nid];
+          const d = haversineMeters(pos.lat, pos.lon, s.lat, s.lon);
+          if (d < nearestActiveStationDist) {
+            nearestActiveStationDist = d;
+            nearestActiveStation = s;
+          }
+          if (d < bestRouteDist) {
+            bestRouteDist = d;
+            bestStepIdx = idx;
+            matchLabel = s.name;
+          }
+        });
+        st.pistes.forEach(pid => {
+          const p = PISTES[pid];
+          const a = STATIONS[p.from], b = STATIONS[p.to];
+          const seg = projectPointToGeoSegment(pos.lat, pos.lon, a.lat, a.lon, b.lat, b.lon);
+          if (seg.distM < bestRouteDist) {
+            bestRouteDist = seg.distM;
+            bestStepIdx = idx;
+            matchLabel = `Piste ${p.label}`;
+          }
+        });
+        st.lifts.forEach(lid => {
+          const l = LIFTS[lid];
+          const a = STATIONS[l.from], b = STATIONS[l.to];
+          const seg = projectPointToGeoSegment(pos.lat, pos.lon, a.lat, a.lon, b.lat, b.lon);
+          if (seg.distM < bestRouteDist) {
+            bestRouteDist = seg.distM;
+            bestStepIdx = idx;
+            matchLabel = `Lift ${l.label}`;
+          }
+        });
+      });
+
+      let status = 'off_route';
+      if (bestRouteDist <= 380) status = 'on_route';
+      else if (bestRouteDist <= 950) status = 'near_route';
+
+      // Location-aware cutoff & flat-trap warnings
+      let alert = null;
+      if (proj.nearest.id === 'sunnegga') {
+        alert = {
+          level: 'warn',
+          text: '⚠ You are in Sunnegga (cat-track zone) — return via Furi / Trockener Steg well before the 14:50 Swiss→Italy border cutoff!'
+        };
+      } else if (proj.nearest.id === 'valtournenche') {
+        alert = {
+          level: 'warn',
+          text: '⚠ Flat Valley Warning: Below Salette is the flat run-out of #1 Reine Blanche. Ride Salette Gondola back up and catch Gran Sometta by 15:50!'
+        };
+      } else if (proj.nearest.side === 'CH') {
+        if (now.minutes >= toMin('14:50') && now.minutes < toMin('17:15')) {
+          alert = {
+            level: 'danger',
+            text: '🚨 Swiss Side Alert: 14:50 Zermatt→Cervinia link cutoff has passed — check lift operators or download to Zermatt.'
+          };
+        } else if (now.minutes >= toMin('13:45') && now.minutes < toMin('14:50')) {
+          alert = {
+            level: 'danger',
+            text: `🚨 Border Return Alert (${fmtDuration(toMin('14:50') - now.minutes)} left): Head to Trockener Steg → Glacier Ride I (target 14:20, HARD cutoff 14:50)!`
+          };
+        } else if (proj.nearest.regionId === 'gornergrat' && now.minutes >= toMin('13:10') && now.minutes < toMin('13:45')) {
+          alert = {
+            level: 'warn',
+            text: `⏱ Gornergrat Return (${fmtDuration(toMin('13:45') - now.minutes)} left): Download Riffelberg Express back to Furi by 13:40–13:45!`
+          };
+        }
+      } else if (proj.nearest.regionId === 'valtournenche' && now.minutes >= toMin('15:10') && now.minutes < toMin('15:55')) {
+        alert = {
+          level: 'warn',
+          text: `⏱ Valtournenche Return (${fmtDuration(toMin('15:50') - now.minutes)} left): Catch Gran Sometta chair back to Colle Cime Bianche before 15:50!`
+        };
+      }
+
+      return {
+        ...proj,
+        status,
+        regionLabel,
+        routeDistM: bestRouteDist,
+        stepIdx: bestStepIdx,
+        matchLabel,
+        rejoinStation: nearestActiveStation || STATIONS.cervinia,
+        rejoinDistM: nearestActiveStationDist,
+        alert
+      };
+    }
+
+    function buildSimPathForActiveOption() {
+      const opt = getActiveOption();
+      const waypoints = [];
+      opt.stages.forEach((st, stepIdx) => {
+        // Order connected lifts & pistes cleanly starting from stage.startNode
+        const pool = [
+          ...st.lifts.map(id => ({ kind: 'lift', id, obj: LIFTS[id] })),
+          ...st.pistes.map(id => ({ kind: 'piste', id, obj: PISTES[id] }))
+        ];
+        const ordered = [];
+        let curr = st.startNode;
+        const used = new Set();
+        for (let guard = 0; guard < pool.length * 2 && used.size < pool.length; guard++) {
+          let idx = pool.findIndex((e, i) => !used.has(i) && e.obj.from === curr);
+          if (idx === -1) idx = pool.findIndex((_, i) => !used.has(i));
+          if (idx === -1) break;
+          used.add(idx);
+          ordered.push(pool[idx]);
+          curr = pool[idx].obj.to;
+        }
+
+        ordered.forEach(edge => {
+          const a = STATIONS[edge.obj.from], b = STATIONS[edge.obj.to];
+          const steps = 10;
+          for (let k = 0; k <= steps; k++) {
+            const t = k / steps;
+            waypoints.push({
+              lat: a.lat + (b.lat - a.lat) * t,
+              lon: a.lon + (b.lon - a.lon) * t,
+              alt: Math.round(a.elevM + (b.elevM - a.elevM) * t),
+              acc: 9,
+              stepIdx,
+              label: edge.kind === 'lift' ? `Riding ${edge.obj.label}` : `Boarding ${edge.obj.label}`
+            });
+          }
+        });
+      });
+      return waypoints;
+    }
+
+    function stopGpsAll() {
+      if (gpsState.watchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsState.watchId);
+        gpsState.watchId = null;
+      }
+      if (gpsState.simTimer !== null) {
+        clearInterval(gpsState.simTimer);
+        gpsState.simTimer = null;
+      }
+      releaseWakeLock();
+      gpsState.mode = 'off';
+      gpsState.pos = null;
+      gpsState.error = null;
+      gpsState.analysis = null;
+      const sel = document.getElementById('demoPresetSelect');
+      if (sel) sel.value = '';
+      renderGpsBar();
+      renderMap();
+    }
+
+    function stopSimOnly() {
+      if (gpsState.simTimer !== null) {
+        clearInterval(gpsState.simTimer);
+        gpsState.simTimer = null;
+      }
+    }
+
+    function startLiveGps() {
+      stopSimOnly();
+      if (!navigator.geolocation) {
+        gpsState.mode = 'off';
+        gpsState.error = 'Geolocation is not supported in this browser. Use "▶ Simulate Route" or "Test GPS Location" to preview.';
+        renderGpsBar();
+        return;
+      }
+      gpsState.mode = 'live';
+      gpsState.error = null;
+      requestWakeLock();
+      const sel = document.getElementById('demoPresetSelect');
+      if (sel) sel.value = '';
+      renderGpsBar();
+
+      gpsState.watchId = navigator.geolocation.watchPosition(
+        (position) => {
+          const c = position.coords;
+          gpsState.pos = {
+            lat: c.latitude,
+            lon: c.longitude,
+            alt: c.altitude != null ? Math.round(c.altitude) : null,
+            acc: c.accuracy != null ? Math.round(c.accuracy) : null,
+            ts: Date.now()
+          };
+          gpsState.error = null;
+          gpsState.analysis = analyzeGpsPosition(gpsState.pos);
+          renderGpsBar();
+          renderMap();
+        },
+        (err) => {
+          if (gpsState.watchId !== null && navigator.geolocation) {
+            navigator.geolocation.clearWatch(gpsState.watchId);
+            gpsState.watchId = null;
+          }
+          releaseWakeLock();
+          gpsState.mode = 'off';
+          if (err.code === 1) {
+            gpsState.error = 'Location access was blocked or denied. Allow Location Services for this site in your browser settings (requires HTTPS), or test with "▶ Simulate Route" / "Test GPS Location".';
+          } else if (err.code === 2) {
+            gpsState.error = 'GPS signal unavailable right now. Step outdoors (GPS works without cell data!) or test with "▶ Simulate Route".';
+          } else {
+            gpsState.error = 'GPS request timed out. Try again outdoors or preview with "▶ Simulate Route".';
+          }
+          renderGpsBar();
+          renderMap();
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+      );
+    }
+
+    function toggleLiveGps() {
+      if (gpsState.mode === 'live') {
+        stopGpsAll();
+      } else {
+        startLiveGps();
+      }
+    }
+
+    function setDemoGpsStation(stationId) {
+      if (!stationId || !STATIONS[stationId]) return;
+      if (gpsState.watchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsState.watchId);
+        gpsState.watchId = null;
+      }
+      releaseWakeLock();
+      stopSimOnly();
+      const st = STATIONS[stationId];
+      gpsState.mode = 'demo';
+      gpsState.error = null;
+      gpsState.pos = {
+        lat: st.lat,
+        lon: st.lon,
+        alt: st.elevM,
+        acc: 8,
+        ts: Date.now(),
+        label: `Demo @ ${st.name}`
+      };
+      gpsState.analysis = analyzeGpsPosition(gpsState.pos);
+      renderGpsBar();
+      renderMap();
+    }
+
+    function toggleRouteSimulation() {
+      if (gpsState.mode === 'sim') {
+        stopSimOnly();
+        gpsState.mode = 'demo';
+        renderGpsBar();
+        return;
+      }
+      if (gpsState.watchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsState.watchId);
+        gpsState.watchId = null;
+      }
+      releaseWakeLock();
+      gpsState.simWaypoints = buildSimPathForActiveOption();
+      if (!gpsState.simWaypoints.length) return;
+      gpsState.simIndex = 0;
+      gpsState.mode = 'sim';
+      gpsState.error = null;
+      const sel = document.getElementById('demoPresetSelect');
+      if (sel) sel.value = '';
+
+      const tick = () => {
+        if (!gpsState.simWaypoints.length) return;
+        const wp = gpsState.simWaypoints[gpsState.simIndex];
+        gpsState.pos = { ...wp, ts: Date.now() };
+        gpsState.analysis = analyzeGpsPosition(gpsState.pos);
+        gpsState.simIndex = (gpsState.simIndex + 1) % gpsState.simWaypoints.length;
+        renderGpsBar();
+        renderMap();
+      };
+      tick();
+      gpsState.simTimer = setInterval(tick, 220);
+    }
+
+    function populateDemoPresets() {
+      const sel = document.getElementById('demoPresetSelect');
+      if (!sel) return;
+      const prevVal = sel.value;
+      const opt = getActiveOption();
+      const routeNodeIds = [];
+      opt.stages.forEach(st => st.nodes.forEach(nid => {
+        if (!routeNodeIds.includes(nid)) routeNodeIds.push(nid);
+      }));
+      const offRouteTests = ['sunnegga', 'valtournenche', 'pancheron', 'gornergrat']
+        .filter(id => !routeNodeIds.includes(id))
+        .slice(0, 2);
+
+      sel.innerHTML = `<option value="">Test GPS Location…</option>` +
+        `<optgroup label="On Today's Proposed Route">` +
+        routeNodeIds.map(id => `<option value="${id}">📍 ${STATIONS[id].name} (${STATIONS[id].elev})</option>`).join('') +
+        `</optgroup>` +
+        `<optgroup label="Off-Route / Warning Tests">` +
+        offRouteTests.map(id => `<option value="${id}">⚠ ${STATIONS[id].name} (Off-Route Test)</option>`).join('') +
+        `</optgroup>`;
+      if (prevVal && STATIONS[prevVal]) sel.value = prevVal;
+    }
+
+    function renderGpsBar() {
+      // Re-analyze against current active option if user switched days/options while GPS is active
+      if (gpsState.pos) {
+        gpsState.analysis = analyzeGpsPosition(gpsState.pos);
+      }
+
+      const toggleBtn = document.getElementById('gpsToggleBtn');
+      const btnDot = document.getElementById('gpsBtnDot');
+      const btnText = document.getElementById('gpsBtnText');
+      const simBtn = document.getElementById('simPlayBtn');
+      const clearBtn = document.getElementById('gpsClearBtn');
+      const readoutEl = document.getElementById('gpsStatusReadout');
+      const alertEl = document.getElementById('gpsAlertRow');
+
+      if (gpsState.mode === 'live') {
+        toggleBtn.className = 'px-3 py-1.5 rounded-lg border border-blue-500 bg-blue-600 text-white hover:bg-blue-700 flex items-center gap-1.5 font-semibold transition';
+        btnDot.className = 'w-2 h-2 rounded-full bg-white live-dot';
+        btnText.textContent = 'Stop Live GPS';
+      } else {
+        toggleBtn.className = 'px-3 py-1.5 rounded-lg border border-blue-500/50 bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 flex items-center gap-1.5 font-semibold transition';
+        btnDot.className = 'w-2 h-2 rounded-full bg-blue-500';
+        btnText.textContent = 'Start Live GPS';
+      }
+
+      simBtn.textContent = gpsState.mode === 'sim' ? '⏸ Pause Sim' : '▶ Simulate Route';
+      simBtn.className = gpsState.mode === 'sim'
+        ? 'px-2.5 py-1 rounded-lg border border-blue-500 bg-blue-500/15 text-blue-500 font-semibold transition'
+        : 'px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-blue-500 font-medium transition';
+
+      if (gpsState.mode !== 'off' || gpsState.pos || gpsState.error) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      // Status readout
+      if (gpsState.error) {
+        readoutEl.innerHTML = `
+          <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-500 border border-amber-500/40 font-semibold">📍 GPS Info</span>
+          <span class="text-[var(--muted-foreground)]">${gpsState.error}</span>`;
+        alertEl.classList.add('hidden');
+        return;
+      }
+
+      if (gpsState.mode === 'live' && !gpsState.pos) {
+        readoutEl.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-500 border border-blue-500/40 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-blue-500 live-dot"></span>Acquiring GPS lock…
+          </span>
+          <span class="text-[var(--muted-foreground)]">Waiting for satellite coordinates (works offline outdoors via phone GPS).</span>`;
+        alertEl.classList.add('hidden');
+        return;
+      }
+
+      if (!gpsState.pos || !gpsState.analysis) {
+        readoutEl.innerHTML = `
+          <span class="font-semibold text-[var(--foreground)]">📍 GPS Route Checker:</span>
+          <span class="text-[var(--muted-foreground)]">Tap <strong>Start Live GPS</strong> on the mountain (works offline via GPS), or use <strong>▶ Simulate Route</strong> / <strong>Test GPS Location</strong> to preview.</span>`;
+        alertEl.classList.add('hidden');
+        return;
+      }
+
+      const a = gpsState.analysis;
+      const p = gpsState.pos;
+      const modeTag = gpsState.mode === 'live'
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-600 text-white font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-white live-dot"></span>LIVE GPS</span>`
+        : `<span class="px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-500 border border-blue-500/40 font-semibold">${gpsState.mode === 'sim' ? '▶ SIM' : '🧪 DEMO'}</span>`;
+
+      let routeBadge = '';
+      if (a.status === 'outside') {
+        routeBadge = `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-500 border border-amber-500/40 font-semibold">🌍 Outside Resort (${(a.distCervinia / 1000).toFixed(1)} km from Cervinia)</span>`;
+      } else if (a.status === 'on_route') {
+        const sc = STEP_COLORS[a.stepIdx % STEP_COLORS.length];
+        routeBadge = `<span class="px-2 py-0.5 rounded-md font-semibold border" style="background:${sc.glow}; color:${sc.stroke}; border-color:${sc.stroke}">✅ On Route · Step ${a.stepIdx + 1} (${a.matchLabel})</span>`;
+      } else if (a.status === 'near_route') {
+        routeBadge = `<span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-400 border border-sky-500/40 font-semibold">📍 Near Route (${fmtMeters(a.routeDistM)} from Step ${a.stepIdx + 1})</span>`;
+      } else {
+        routeBadge = `<span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-400 border border-rose-500/40 font-semibold">⚠ Off Proposed Route · Rejoin at ${a.rejoinStation.name} (${fmtMeters(a.rejoinDistM)})</span>`;
+      }
+
+      const altStr = p.alt != null ? ` · Alt ${p.alt.toLocaleString()} m` : '';
+      const accStr = p.acc != null ? ` · ±${p.acc} m` : '';
+      const detailStr = a.status === 'outside'
+        ? `<span class="text-[var(--muted-foreground)]">Try <strong>▶ Simulate Route</strong> or pick a mountain location to preview on-mountain tracking.</span>`
+        : `<span class="text-[var(--foreground)] font-medium">${fmtMeters(a.minDistM)} from <strong>${a.nearest.name}</strong></span>
+           <span class="text-[var(--muted-foreground)]">(${a.regionLabel}${altStr}${accStr})</span>`;
+
+      readoutEl.innerHTML = `${modeTag}${routeBadge}${detailStr}`;
+
+      if (a.alert) {
+        const cls = a.alert.level === 'danger'
+          ? 'px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-400 font-semibold'
+          : 'px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-500 font-semibold';
+        alertEl.className = cls;
+        alertEl.textContent = a.alert.text;
+      } else {
+        alertEl.className = 'hidden';
+        alertEl.textContent = '';
+      }
+    }
+
+    function renderLiveBanner() {
+      const now = getMountainNow();
+      const todayIdx = getTodayDayIndex(now);
+      const el = document.getElementById('liveTimeBanner');
+      const day = getActiveDay();
+      const opt = getActiveOption();
+      const isViewingToday = todayIdx === state.dayIndex;
+
+      // Current active stage for TODAY (even if user is browsing another tab)
+      let statusHtml = '';
+      if (todayIdx >= 0) {
+        const refOpt = isViewingToday ? opt : DAYS[todayIdx].options[0];
+        const liveStageIdx = refOpt.stages.findIndex(s => getStageTimingStatus(s, DAYS[todayIdx].id, now).kind === 'now');
+        const firstRange = parseRange(refOpt.stages[0].time);
+        const lastRange = parseRange(refOpt.stages[refOpt.stages.length - 1].time);
+
+        if (liveStageIdx >= 0) {
+          const st = refOpt.stages[liveStageIdx];
+          const sc = STEP_COLORS[liveStageIdx % STEP_COLORS.length];
+          statusHtml = `<span class="inline-flex items-center gap-1.5 font-semibold" style="color:${sc.stroke}">
+            <span class="w-2 h-2 rounded-full live-dot" style="background:${sc.dot}"></span>
+            Now: Step ${liveStageIdx + 1} (${st.time}) — ${st.title}
+          </span>`;
+        } else if (firstRange && now.minutes < firstRange[0]) {
+          statusHtml = `<span class="text-[var(--muted-foreground)]">First lift in <strong>${fmtDuration(firstRange[0] - now.minutes)}</strong> (${refOpt.stages[0].time.slice(0,5)} CET)</span>`;
+        } else if (lastRange && now.minutes >= lastRange[1]) {
+          statusHtml = `<span class="text-[var(--muted-foreground)]">Riding wrapped for today · Check tomorrow's tab for first lifts</span>`;
+        }
+      } else if (now.isoDate < '2026-12-15') {
+        statusHtml = `<span class="text-[var(--muted-foreground)]">Trip starts Tue Dec 15</span>`;
+      } else {
+        statusHtml = `<span class="text-[var(--muted-foreground)]">Trip window completed (departing/departed Dec 19 AM)</span>`;
+      }
+
+      // Live cutoff countdown for today's active option
+      let cutoffHtml = '';
+      if (todayIdx >= 0) {
+        const refOpt = isViewingToday ? opt : DAYS[todayIdx].options[0];
+        const cutoffs = OPTION_CUTOFFS[refOpt.id] || [];
+        const upcoming = cutoffs.find(c => toMin(c.time) > now.minutes);
+        if (upcoming) {
+          const minsLeft = toMin(upcoming.time) - now.minutes;
+          const urgencyClass = (upcoming.hard && minsLeft <= 45)
+            ? 'bg-rose-500/15 text-rose-400 border-rose-500/40 font-semibold'
+            : (minsLeft <= 60 ? 'bg-amber-500/15 text-amber-500 border-amber-500/40 font-semibold' : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]');
+          cutoffHtml = `<span class="px-2 py-0.5 rounded-md border ${urgencyClass}">⏱ ${fmtDuration(minsLeft)} until ${upcoming.label} (${upcoming.time})</span>`;
+        } else if (cutoffs.length) {
+          const lastC = cutoffs[cutoffs.length - 1];
+          cutoffHtml = `<span class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]">Lifts closed (${lastC.time} passed)</span>`;
+        }
+      }
+
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="font-mono font-semibold text-[var(--foreground)]">🕒 Mountain Time: ${now.prettyDate} · ${now.timeStr} CET</span>
+          ${statusHtml}
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          ${cutoffHtml}
+          ${!isViewingToday && todayIdx >= 0 ? `<span class="text-[var(--muted-foreground)]">Viewing ${day.short}</span>` : ''}
+        </div>
+      `;
+    }
+
+    function renderDayTabs() {
+      const now = getMountainNow();
+      const todayIdx = getTodayDayIndex(now);
+      const container = document.getElementById('dayTabs');
+      container.innerHTML = DAYS.map((d, idx) => {
+        const active = idx === state.dayIndex;
+        const isToday = idx === todayIdx;
+        const isPast = DAY_DATES[d.id] < now.isoDate;
+        return `
+          <button type="button" data-day="${idx}"
+            class="px-3.5 py-2 rounded-xl border text-left transition whitespace-nowrap shrink-0 ${
+              active
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] shadow-sm'
+                : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+            } ${isPast && !active ? 'opacity-70' : ''}">
+            <div class="flex items-center gap-1.5 text-xs font-semibold">
+              <span>${d.short}</span>
+              ${isToday ? `<span class="px-1.5 py-0.5 rounded-full text-xs font-bold ${active ? 'bg-white/20 text-white' : 'bg-emerald-500/15 text-emerald-500'}">● TODAY</span>` : ''}
+              ${isPast ? `<span class="text-xs font-normal ${active ? 'opacity-80' : 'text-[var(--muted-foreground)]'}">Past</span>` : ''}
+            </div>
+            <div class="text-xs ${active ? 'opacity-90' : 'text-[var(--muted-foreground)]'}">${d.badge}</div>
+          </button>`;
+      }).join('');
+
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dayIndex = Number(btn.dataset.day);
+          state.optionIndex = 0;
+          state.stageId = 'all';
+          renderAll();
+        });
+      });
+    }
+
+    function renderControls() {
+      const now = getMountainNow();
+      const day = getActiveDay();
+      const opt = getActiveOption();
+
+      // Option pills
+      const optEl = document.getElementById('optionPills');
+      optEl.innerHTML = day.options.map((o, idx) => {
+        const active = idx === state.optionIndex;
+        return `
+          <button type="button" data-opt="${idx}"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+              active
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+            }">${o.name}</button>`;
+      }).join('');
+      optEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.optionIndex = Number(btn.dataset.opt);
+          state.stageId = 'all';
+          renderAll();
+        });
+      });
+
+      // Time block pills (color-coded to match map + live NOW tag)
+      const timeEl = document.getElementById('timePills');
+      const allBtn = `
+        <button type="button" data-stage="all"
+          class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+            state.stageId === 'all'
+              ? 'bg-[var(--foreground)] text-[var(--background)] border-[var(--foreground)]'
+              : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+          }">All Steps (Full Day)</button>`;
+      const stageBtns = opt.stages.map((s, idx) => {
+        const active = state.stageId === s.id;
+        const sc = STEP_COLORS[idx % STEP_COLORS.length];
+        const status = getStageTimingStatus(s, day.id, now);
+        return `
+          <button type="button" data-stage="${s.id}"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium border flex items-center gap-1.5 transition ${
+              active
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                : status.kind === 'now'
+                  ? 'bg-emerald-500/10 text-[var(--foreground)] border-emerald-500/60'
+                  : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+            } ${status.kind === 'done' && !active ? 'opacity-70' : ''}">
+            <span class="w-2 h-2 rounded-full ${status.kind === 'now' ? 'live-dot' : ''}" style="background:${sc.dot}"></span>
+            <span>${s.time}</span>
+            ${status.kind === 'now' ? `<span class="font-bold ${active ? 'text-white' : 'text-emerald-500'}">NOW</span>` : ''}
+            ${status.kind === 'done' ? `<span class="opacity-70">✓</span>` : ''}
+          </button>`;
+      }).join('');
+      timeEl.innerHTML = allBtn + stageBtns;
+      timeEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.stageId = btn.dataset.stage;
+          renderAll();
+        });
+      });
+
+      // Meta strip
+      const metaEl = document.getElementById('dayMetaStrip');
+      const isBorder = opt.cutoff.includes('HARD CUTOFF');
+      metaEl.innerHTML = `
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="font-medium">${day.weather}</span>
+          <span class="text-[var(--muted-foreground)]">· ${day.snowNote}</span>
+        </div>
+        <div class="${isBorder ? 'text-amber-500 font-semibold' : 'text-[var(--muted-foreground)]'}">
+          ${isBorder ? '⏱ ' : '🕒 '}${opt.cutoff}
+        </div>`;
+
+      // Valley / Region focus pills
+      const regEl = document.getElementById('regionPills');
+      regEl.innerHTML = REGIONS.map(r => {
+        const active = state.focusMode === r.id;
+        return `
+          <button type="button" data-reg="${r.id}"
+            class="px-2 py-1 rounded-md text-xs font-medium border flex items-center gap-1.5 transition ${
+              active
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+            }">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${r.dot}"></span>
+            <span>${r.short}</span>
+          </button>`;
+      }).join('');
+      regEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rid = btn.dataset.reg;
+          state.focusMode = rid;
+          const regObj = REGIONS.find(x => x.id === rid);
+          if (regObj) updateInspector(regObj.short, `${regObj.country} · ${regObj.elev}`, regObj.desc, 'Valley / Region');
+          renderAll();
+        });
+      });
+
+      // Header toggles
+      document.getElementById('flatsState').textContent = state.showFlats ? 'ON' : 'OFF';
+      document.getElementById('flatsDot').className = state.showFlats
+        ? 'w-2.5 h-2.5 rounded-full bg-amber-500'
+        : 'w-2.5 h-2.5 rounded-full bg-[var(--muted-foreground)] opacity-40';
+      const focusObj = REGIONS.find(x => x.id === state.focusMode);
+      document.getElementById('zoomState').textContent =
+        state.focusMode === 'full' ? 'All 5 Regions' :
+        state.focusMode === 'auto' ? 'Active Route Zone' :
+        (focusObj ? focusObj.short.replace(/^[^\w]+/, '') : 'Zoomed');
+    }
+
+    function renderSidebar() {
+      const now = getMountainNow();
+      const day = getActiveDay();
+      const opt = getActiveOption();
+      document.getElementById('planTitle').textContent = opt.name;
+      document.getElementById('planSubtitle').textContent = opt.subtitle;
+      const badge = document.getElementById('planBadge');
+      badge.textContent = opt.badgeText;
+      badge.className = `px-2 py-0.5 text-xs font-semibold rounded-md shrink-0 ${opt.badgeClass}`;
+
+      const stageList = document.getElementById('stageList');
+      stageList.innerHTML = opt.stages.map((s, idx) => {
+        const sc = STEP_COLORS[idx % STEP_COLORS.length];
+        const selected = state.stageId === s.id;
+        const dimmed = state.stageId !== 'all' && !selected;
+        const status = getStageTimingStatus(s, day.id, now);
+
+        let statusPill = '';
+        if (status.kind === 'now') {
+          statusPill = `<span class="px-1.5 py-0.5 rounded text-xs font-bold bg-emerald-500 text-white">● ${status.label}</span>`;
+        } else if (status.kind === 'done') {
+          statusPill = `<span class="px-1.5 py-0.5 rounded text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">✓ Done</span>`;
+        } else if (status.kind === 'upcoming') {
+          statusPill = `<span class="px-1.5 py-0.5 rounded text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${status.label}</span>`;
+        }
+
+        const chainHtml = s.chain.map((step, i) => `
+          <span class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-medium">${step}</span>
+          ${i < s.chain.length - 1 ? '<span class="text-[var(--muted-foreground)] text-xs">→</span>' : ''}
+        `).join('');
+
+        return `
+          <div data-stage-card="${s.id}" role="button" tabindex="0"
+            class="p-3 rounded-lg border cursor-pointer transition ${
+              selected || status.kind === 'now' ? 'bg-[var(--sidebar)]' : 'bg-[var(--background)] hover:border-[var(--primary)]'
+            } ${dimmed ? 'opacity-45' : (status.kind === 'done' && !selected ? 'opacity-75' : '')}"
+            style="border-color: ${selected ? sc.stroke : (status.kind === 'now' ? '#10b981' : 'var(--border)')}; border-left: 4px solid ${sc.stroke};">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-mono font-semibold" style="color:${sc.stroke}">${s.time}</span>
+              <div class="flex items-center gap-1.5">
+                ${statusPill}
+                <span class="px-1.5 py-0.5 rounded text-xs font-semibold border ${sc.badgeBg}">Step ${idx + 1}</span>
+              </div>
+            </div>
+            <div class="text-sm font-semibold mt-0.5">${s.title}</div>
+            <div class="flex flex-wrap items-center gap-1 mt-1.5">${chainHtml}</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1.5 leading-relaxed">${s.desc}</p>
+          </div>`;
+      }).join('');
+
+      stageList.querySelectorAll('[data-stage-card]').forEach(card => {
+        const toggleCard = () => {
+          const id = card.dataset.stageCard;
+          state.stageId = state.stageId === id ? 'all' : id;
+          renderAll();
+        };
+        card.addEventListener('click', toggleCard);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCard();
+          }
+        });
+      });
+
+      const wList = document.getElementById('watchoutsList');
+      wList.innerHTML = opt.watchouts.map(w => `
+        <li class="flex items-start gap-2">
+          <span class="text-amber-500 font-bold leading-snug">•</span>
+          <span class="leading-snug">${w}</span>
+        </li>`).join('');
+    }
+
+    function updateInspector(title, subtitle, detail, tag) {
+      const el = document.getElementById('inspectorBar');
+      el.innerHTML = `
+        <div class="space-y-0.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <strong class="text-xs sm:text-sm text-[var(--foreground)]">${title}</strong>
+            ${subtitle ? `<span class="text-xs font-mono text-[var(--muted-foreground)]">${subtitle}</span>` : ''}
+            ${tag ? `<span class="px-1.5 py-0.5 text-xs rounded bg-[var(--card)] border border-[var(--border)] font-medium">${tag}</span>` : ''}
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">${detail}</p>
+        </div>`;
+    }
+
+    function liftPathD(l) {
+      const a = STATIONS[l.from], b = STATIONS[l.to];
+      if (!l.curveOffset) return `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2 + l.curveOffset;
+      return `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`;
+    }
+
+    function pistePathD(p) {
+      const a = STATIONS[p.from], b = STATIONS[p.to];
+      return `M ${a.x} ${a.y} Q ${p.cx} ${p.cy} ${b.x} ${b.y}`;
+    }
+
+    function renderMap() {
+      const svg = document.getElementById('mountainMap');
+      const opt = getActiveOption();
+      const { liftSteps, pisteSteps, nodeSteps } = buildActiveLookup();
+      const light = isLightMode();
+
+      const viewBox =
+        state.focusMode === 'full' ? FOCUS_BOXES.full :
+        state.focusMode === 'auto' ? (FOCUS_BOXES[opt.focus] || FOCUS_BOXES.full) :
+        (FOCUS_BOXES[state.focusMode] || FOCUS_BOXES.full);
+      svg.setAttribute('viewBox', viewBox);
+
+      const col = light ? {
+        canvasBg: '#f1f5f9',
+        contour: '#cbd5e1',
+        ridgeLine: '#334155',
+        ridgeBand: 'rgba(100,116,139,0.16)',
+        gorgeFill: 'rgba(14,165,233,0.10)',
+        gorgeLine: '#0284c7',
+        baseLift: '#64748b',
+        basePiste: '#94a3b8',
+        nodeFill: '#ffffff',
+        nodeStroke: '#475569',
+        textMain: '#0f172a',
+        textMuted: '#475569',
+        pillBg: '#ffffff',
+        matterhorn: '#64748b',
+        rCerviniaFill:  'rgba(16,185,129,0.10)', rCerviniaStroke:  'rgba(5,150,105,0.45)',  rCerviniaText:  '#047857',
+        rValtFill:      'rgba(139,92,246,0.11)', rValtStroke:      'rgba(124,58,237,0.45)', rValtText:      '#6d28d9',
+        rGlacierFill:   'rgba(14,165,233,0.12)', rGlacierStroke:   'rgba(2,132,199,0.45)',  rGlacierText:   '#0369a1',
+        rGornerFill:    'rgba(6,182,212,0.12)',  rGornerStroke:    'rgba(8,145,178,0.48)',  rGornerText:    '#0e7490',
+        rSunneggaFill:  'rgba(148,163,184,0.16)',rSunneggaStroke:  'rgba(100,116,139,0.42)',rSunneggaText:  '#475569'
+      } : {
+        canvasBg: '#0b1320',
+        contour: '#1e2d44',
+        ridgeLine: '#94a3b8',
+        ridgeBand: 'rgba(148,163,184,0.14)',
+        gorgeFill: 'rgba(56,189,248,0.10)',
+        gorgeLine: '#38bdf8',
+        baseLift: '#64748b',
+        basePiste: '#475569',
+        nodeFill: '#0f172a',
+        nodeStroke: '#94a3b8',
+        textMain: '#f1f5f9',
+        textMuted: '#94a3b8',
+        pillBg: '#0f172a',
+        matterhorn: '#475569',
+        rCerviniaFill:  'rgba(16,185,129,0.11)', rCerviniaStroke:  'rgba(52,211,153,0.42)',  rCerviniaText:  '#34d399',
+        rValtFill:      'rgba(139,92,246,0.14)', rValtStroke:      'rgba(167,139,250,0.45)', rValtText:      '#c4b5fd',
+        rGlacierFill:   'rgba(14,165,233,0.14)', rGlacierStroke:   'rgba(56,189,248,0.45)',  rGlacierText:   '#38bdf8',
+        rGornerFill:    'rgba(6,182,212,0.13)',  rGornerStroke:    'rgba(34,211,238,0.45)',  rGornerText:    '#22d3ee',
+        rSunneggaFill:  'rgba(100,116,139,0.15)',rSunneggaStroke:  'rgba(148,163,184,0.35)', rSunneggaText:  '#94a3b8'
+      };
+
+      let parts = [];
+
+      // 1. Arrowhead markers per step color + amber
+      const markerColors = [
+        ['step0', STEP_COLORS[0].stroke],
+        ['step1', STEP_COLORS[1].stroke],
+        ['step2', STEP_COLORS[2].stroke],
+        ['step3', STEP_COLORS[3].stroke],
+        ['warn',  '#f59e0b']
+      ];
+      parts.push(`
+        <defs>
+          ${markerColors.map(([k, c]) => `
+            <marker id="arr-${k}" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="${c}" />
+            </marker>`).join('')}
+        </defs>
+        <rect x="0" y="0" width="1040" height="690" fill="${col.canvasBg}" />
+      `);
+
+      // 2. FIVE DISTINCT SHADED VALLEY / REGION BASINS
+      parts.push(`
+        <path class="map-node" data-region="zermatt_glacier"
+              d="M 14 14 L 560 14 L 574 282 L 465 292 L 398 242 L 278 318 L 165 292 L 14 298 Z"
+              fill="${col.rGlacierFill}" stroke="${col.rGlacierStroke}" stroke-width="1.6" stroke-dasharray="5 4" />
+        <path class="map-node" data-region="gornergrat"
+              d="M 594 14 L 832 14 L 836 274 L 600 282 Z"
+              fill="${col.rGornerFill}" stroke="${col.rGornerStroke}" stroke-width="1.6" stroke-dasharray="5 4" />
+        <path class="map-node" data-region="sunnegga"
+              d="M 848 14 L 1026 14 L 1026 270 L 852 274 Z"
+              fill="${col.rSunneggaFill}" stroke="${col.rSunneggaStroke}" stroke-width="1.5" stroke-dasharray="4 4" />
+        <path class="map-node" data-region="cervinia"
+              d="M 14 318 L 165 312 L 278 338 L 465 310 L 636 312 L 664 410 L 634 676 L 14 676 Z"
+              fill="${col.rCerviniaFill}" stroke="${col.rCerviniaStroke}" stroke-width="1.6" stroke-dasharray="5 4" />
+        <path class="map-node" data-region="valtournenche"
+              d="M 692 308 L 1026 298 L 1026 676 L 668 676 L 694 410 Z"
+              fill="${col.rValtFill}" stroke="${col.rValtStroke}" stroke-width="1.6" stroke-dasharray="5 4" />
+      `);
+
+      // Subtle topographic contours
+      parts.push(`
+        <g fill="none" stroke="${col.contour}" stroke-width="1" opacity="0.5">
+          <path d="M 14 140 Q 260 112 520 148 T 1026 128" />
+          <path d="M 14 230 Q 290 205 540 245 T 1026 220" />
+          <path d="M 14 402 Q 260 365 540 416 T 1026 386" />
+          <path d="M 14 510 Q 310 482 620 532 T 1026 502" />
+          <path d="M 14 604 Q 320 580 650 622 T 1026 596" />
+        </g>
+      `);
+
+      // 3. DIVIDING RIDGES & GORGES
+      parts.push(`
+        <!-- Gorner Gorge -->
+        <g class="map-node" data-region="gornergrat">
+          <path d="M 572 16 Q 584 148 590 280" fill="none" stroke="${col.gorgeFill}" stroke-width="24" />
+          <path d="M 572 16 Q 584 148 590 280" fill="none" stroke="${col.gorgeLine}" stroke-width="1.6" stroke-dasharray="3 4" opacity="0.7" />
+          <rect x="528" y="146" width="110" height="36" rx="7" fill="${col.pillBg}" stroke="${col.gorgeLine}" stroke-width="1.2" opacity="0.94" />
+          <text x="583" y="161" text-anchor="middle" font-size="12" font-weight="700" fill="${col.rGornerText}">Gorner Gorge</text>
+          <text x="583" y="176" text-anchor="middle" font-size="12" fill="${col.textMuted}">Gondola hop</text>
+        </g>
+
+        <!-- Colle Cime Bianche Dividing Ridge -->
+        <g class="map-node" data-region="valtournenche">
+          <path d="M 664 304 L 678 398 L 650 672" fill="none" stroke="${col.ridgeBand}" stroke-width="20" stroke-linecap="round" />
+          <path d="M 664 304 L 678 398 L 650 672" fill="none" stroke="${col.rValtStroke}" stroke-width="2" stroke-dasharray="6 4" />
+          <rect x="588" y="592" width="142" height="36" rx="7" fill="${col.pillBg}" stroke="${col.rValtStroke}" stroke-width="1.2" opacity="0.95" />
+          <text x="659" y="607" text-anchor="middle" font-size="12" font-weight="700" fill="${col.rValtText}">▲ Cime Bianche Ridge</text>
+          <text x="659" y="622" text-anchor="middle" font-size="12" fill="${col.textMuted}">Divides IT Valleys</text>
+        </g>
+
+        <!-- Main International Border Ridge -->
+        <path d="M 14 308 L 165 302 L 278 326 L 398 246 L 465 296 L 650 294 L 1026 282"
+              fill="none" stroke="${col.ridgeBand}" stroke-width="16" stroke-linecap="round" />
+        <path d="M 14 308 L 165 302 L 278 326 L 398 246 L 465 296 L 650 294 L 1026 282"
+              fill="none" stroke="${col.ridgeLine}" stroke-width="2.4" stroke-dasharray="8 5" />
+        <rect x="684" y="276" width="296" height="24" rx="12" fill="${col.pillBg}" stroke="${col.ridgeLine}" stroke-width="1.4" />
+        <text x="832" y="292" text-anchor="middle" font-size="12" font-weight="700" fill="${col.textMain}">🇨🇭 NORTH · BORDER RIDGE · SOUTH 🇮🇹</text>
+      `);
+
+      // 4. REGION HEADER PLATES
+      parts.push(`
+        <g class="map-node" data-region="zermatt_glacier">
+          <rect x="22" y="22" width="280" height="42" rx="8" fill="${col.pillBg}" stroke="${col.rGlacierStroke}" stroke-width="1.4" opacity="0.94" />
+          <text x="34" y="40" font-size="13" font-weight="700" fill="${col.rGlacierText}">🇨🇭 ZERMATT: GLACIER &amp; FURGG</text>
+          <text x="34" y="56" font-size="12" fill="${col.textMuted}">↑ Downhill goes North toward Furi</text>
+        </g>
+        <g class="map-node" data-region="gornergrat">
+          <rect x="606" y="22" width="214" height="42" rx="8" fill="${col.pillBg}" stroke="${col.rGornerStroke}" stroke-width="1.4" opacity="0.94" />
+          <text x="618" y="40" font-size="13" font-weight="700" fill="${col.rGornerText}">🇨🇭 GORNERGRAT</text>
+          <text x="618" y="56" font-size="12" fill="${col.textMuted}">Sunny flank · Gifthittli</text>
+        </g>
+        <g class="map-node" data-region="sunnegga">
+          <rect x="856" y="22" width="160" height="32" rx="8" fill="${col.pillBg}" stroke="${col.rSunneggaStroke}" stroke-width="1.2" opacity="0.9" />
+          <text x="866" y="42" font-size="12" font-weight="700" fill="${col.rSunneggaText}">🇨🇭 SUNNEGGA (Skip)</text>
+        </g>
+        <g class="map-node" data-region="cervinia">
+          <rect x="22" y="622" width="176" height="42" rx="8" fill="${col.pillBg}" stroke="${col.rCerviniaStroke}" stroke-width="1.4" opacity="0.95" />
+          <text x="32" y="640" font-size="13" font-weight="700" fill="${col.rCerviniaText}">🇮🇹 CERVINIA BOWL</text>
+          <text x="32" y="656" font-size="12" fill="${col.textMuted}">↓ Downhill to 2,050 m</text>
+        </g>
+        <g class="map-node" data-region="valtournenche">
+          <rect x="832" y="314" width="184" height="42" rx="8" fill="${col.pillBg}" stroke="${col.rValtStroke}" stroke-width="1.4" opacity="0.95" />
+          <text x="844" y="332" font-size="13" font-weight="700" fill="${col.rValtText}">🇮🇹 VALTOURNENCHE</text>
+          <text x="844" y="348" font-size="12" fill="${col.textMuted}">↓ Separate East Valley</text>
+        </g>
+        <!-- Matterhorn Silhouette -->
+        <g opacity="0.52">
+          <polygon points="36,304 100,210 136,238 176,294" fill="${col.matterhorn}" />
+          <polygon points="100,210 118,252 136,238" fill="#e2e8f0" opacity="0.45" />
+        </g>
+        <text x="104" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="${col.textMuted}">▲ Matterhorn (4,478 m)</text>
+      `);
+
+      // Closed Upper Ventina #7 + Faint Reine Blanche bottom
+      parts.push(`
+        <path d="M 465 295 Q 512 362 505 430" fill="none" stroke="#f43f5e" stroke-width="2.4" stroke-dasharray="4 4" opacity="0.72" />
+        <path d="M 805 542 Q 875 578 912 625" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 4" opacity="0.55" />
+      `);
+
+      // 5. FULL NETWORK CONTEXT (Always clearly visible — never collapsed/hidden)
+      Object.entries(LIFTS).forEach(([id, l]) => {
+        if (liftSteps[id]) return;
+        parts.push(`<path d="${liftPathD(l)}" fill="none" stroke="${col.baseLift}" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.55" />`);
+      });
+      Object.entries(PISTES).forEach(([id, p]) => {
+        if (pisteSteps[id]) return;
+        parts.push(`
+          <g class="map-node" data-piste="${id}" opacity="0.65">
+            <path d="${pistePathD(p)}" fill="none" stroke="${col.basePiste}" stroke-width="2.2" />
+            <text x="${p.lx}" y="${p.ly}" text-anchor="middle" font-size="12" font-weight="500" fill="${col.textMuted}">${p.label}</text>
+          </g>
+        `);
+      });
+
+      // 6. ACTIVE LIFTS (Color-coded by step — dashed animated lines going UP)
+      Object.entries(LIFTS).forEach(([id, l]) => {
+        const steps = liftSteps[id];
+        if (!steps) return;
+        const primaryIdx = steps[steps.length - 1];
+        const sc = STEP_COLORS[primaryIdx % STEP_COLORS.length];
+        const d = liftPathD(l);
+        parts.push(`
+          <g class="map-node" data-lift="${id}">
+            <path d="${d}" fill="none" stroke="${sc.glow}" stroke-width="6" />
+            <path d="${d}" fill="none" stroke="${sc.stroke}" stroke-width="2.6" class="anim-lift" marker-end="url(#arr-step${primaryIdx % 4})" />
+          </g>
+        `);
+      });
+
+      // 7. ACTIVE PISTES (Color-coded by step — solid glowing animated runs going DOWN + numbered step pill!)
+      Object.entries(PISTES).forEach(([id, p]) => {
+        const steps = pisteSteps[id];
+        if (!steps) return;
+        const primaryIdx = steps[0];
+        const sc = STEP_COLORS[primaryIdx % STEP_COLORS.length];
+        const isWarn = p.diff === 'warn';
+        const runStroke = isWarn ? '#f59e0b' : sc.stroke;
+        const runGlow = isWarn ? 'rgba(245,158,11,0.3)' : sc.glow;
+        const arrowId = isWarn ? 'arr-warn' : `arr-step${primaryIdx % 4}`;
+        const stepBadgeText = steps.map(i => i + 1).join(',');
+        const fullLabel = `${stepBadgeText}· ${p.label}`;
+        const w = Math.max(84, fullLabel.length * 7.4 + 16);
+
+        parts.push(`
+          <g class="map-node" data-piste="${id}">
+            <path d="${pistePathD(p)}" fill="none" stroke="${runGlow}" stroke-width="11" stroke-linecap="round" />
+            <path d="${pistePathD(p)}" fill="none" stroke="${runStroke}" stroke-width="3.6" stroke-linecap="round" class="anim-run" marker-end="url(#${arrowId})" />
+            <rect x="${p.lx - w / 2}" y="${p.ly - 12}" width="${w}" height="22" rx="6"
+                  fill="${col.pillBg}" stroke="${runStroke}" stroke-width="1.7" />
+            <text x="${p.lx}" y="${p.ly + 3}" text-anchor="middle" font-size="12" font-weight="700" fill="${col.textMain}">${fullLabel}</text>
+          </g>
+        `);
+      });
+
+      // 8. STATION & JUNCTION NODES
+      Object.values(STATIONS).forEach(st => {
+        const steps = nodeSteps[st.id];
+        const isActive = Boolean(steps);
+        const isBorder = st.type === 'border';
+        const isJunction = st.type === 'junction';
+        const primaryColor = isBorder ? '#f59e0b' : (isActive ? STEP_COLORS[steps[0] % STEP_COLORS.length].stroke : col.nodeStroke);
+        const r = isActive ? (isBorder ? 9 : isJunction ? 8 : 7) : 5;
+
+        let dx = 0, dy = -13, anchor = 'middle';
+        if (st.id === 'cervinia')          { dy = 22; }
+        if (st.id === 'cielo_alto')        { dx = 12; dy = 4; anchor = 'start'; }
+        if (st.id === 'plan_torrette')     { dx = -12; dy = 2; anchor = 'end'; }
+        if (st.id === 'pancheron')         { dx = -10; dy = -10; anchor = 'end'; }
+        if (st.id === 'plan_maison')       { dx = 12; dy = 4; anchor = 'start'; }
+        if (st.id === 'fornet')            { dx = 12; dy = 4; anchor = 'start'; }
+        if (st.id === 'bontadini')         { dx = -12; dy = -8; anchor = 'end'; }
+        if (st.id === 'cime_bianche')      { dx = 12; dy = 0; anchor = 'start'; }
+        if (st.id === 'lago_goillet')      { dx = 12; dy = 14; anchor = 'start'; }
+        if (st.id === 'plateau_rosa')      { dx = 14; dy = 4; anchor = 'start'; }
+        if (st.id === 'colle_cime_bianche'){ dx = 10; dy = -12; anchor = 'start'; }
+        if (st.id === 'bec_carre')         { dx = 12; dy = 4; anchor = 'start'; }
+        if (st.id === 'salette')           { dx = -12; dy = 4; anchor = 'end'; }
+        if (st.id === 'valtournenche')     { dy = 20; }
+        if (st.id === 'klein_matterhorn')  { dx = -12; dy = -8; anchor = 'end'; }
+        if (st.id === 'furggsattel')       { dx = -10; dy = 4; anchor = 'end'; }
+        if (st.id === 'trockener_steg')    { dx = 12; dy = 4; anchor = 'start'; }
+        if (st.id === 'furgg')             { dx = -12; dy = 4; anchor = 'end'; }
+        if (st.id === 'furi')              { dy = -13; }
+        if (st.id === 'riffelberg')        { dx = -10; dy = -12; anchor = 'end'; }
+        if (st.id === 'gornergrat')        { dx = 12; dy = 4; anchor = 'start'; }
+
+        parts.push(`
+          <g class="map-node" data-station="${st.id}" opacity="${isActive ? '1' : '0.78'}">
+            ${isActive ? `<circle cx="${st.x}" cy="${st.y}" r="${r + 5}" fill="${primaryColor}" opacity="0.22" />` : ''}
+            <circle cx="${st.x}" cy="${st.y}" r="${r}" fill="${isActive ? primaryColor : col.nodeFill}" stroke="${col.pillBg}" stroke-width="2" />
+            <text x="${st.x + dx}" y="${st.y + dy}" text-anchor="${anchor}" font-size="12" font-weight="${isActive ? '700' : '600'}" fill="${col.textMain}">${st.name}</text>
+            ${isActive ? `<text x="${st.x + dx}" y="${st.y + dy + 14}" text-anchor="${anchor}" font-size="12" fill="${col.textMuted}">${st.elev}</text>` : ''}
+          </g>
+        `);
+      });
+
+      // 9. FLAT TRAPS & CLOSURES
+      if (state.showFlats) {
+        TRAPS.forEach(t => {
+          const isClosed = t.kind === 'closed';
+          const bg = isClosed ? '#e11d48' : '#d97706';
+          const w = t.label.length * 7.6 + 22;
+          parts.push(`
+            <g class="map-node" data-trap="${t.id}">
+              <rect x="${t.x - w / 2}" y="${t.y - 12}" width="${w}" height="23" rx="11" fill="${bg}" opacity="0.93" />
+              <text x="${t.x}" y="${t.y + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">${isClosed ? '✕ ' : '⚠ '}${t.label}</text>
+            </g>
+          `);
+        });
+      }
+
+      // 10. LIVE / DEMO GPS "YOU ARE HERE" MARKER (on top of all map layers)
+      if (gpsState.pos && gpsState.analysis && gpsState.analysis.onMountain) {
+        const gx = gpsState.analysis.x;
+        const gy = gpsState.analysis.y;
+        const accM = gpsState.pos.acc || 12;
+        const accR = Math.max(13, Math.min(34, 11 + accM * 0.25));
+        const badgeText = gpsState.mode === 'live' ? 'YOU' : (gpsState.mode === 'sim' ? 'SIM' : 'DEMO');
+        const pillW = badgeText.length * 8 + 18;
+        const pillY = gy > 46 ? gy - 32 : gy + 18;
+
+        parts.push(`
+          <g class="map-node" data-gps-user="1">
+            <circle cx="${gx}" cy="${gy}" r="${accR}" fill="rgba(37,99,235,0.18)" stroke="rgba(59,130,246,0.5)" stroke-width="1.4" />
+            <circle cx="${gx}" cy="${gy}" r="12" fill="none" stroke="#3b82f6" stroke-width="2.2" class="gps-radar" />
+            <circle cx="${gx}" cy="${gy}" r="8.5" fill="#2563eb" stroke="#ffffff" stroke-width="3" />
+            <rect x="${gx - pillW / 2}" y="${pillY}" width="${pillW}" height="20" rx="10" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5" />
+            <text x="${gx}" y="${pillY + 14}" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">${badgeText}</text>
+          </g>
+        `);
+      }
+
+      svg.innerHTML = parts.join('');
+
+      // Interactive click handlers
+      svg.querySelectorAll('[data-region]').forEach(el => {
+        el.addEventListener('click', () => {
+          const r = REGIONS.find(x => x.id === el.dataset.region);
+          if (r) updateInspector(r.short, `${r.country} · ${r.elev}`, r.desc, 'Valley / Region');
+        });
+      });
+      svg.querySelectorAll('[data-station]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const st = STATIONS[el.dataset.station];
+          updateInspector(st.fullName || st.name, `${st.elev} · ${st.hours} · (${st.lat.toFixed(4)}°N, ${st.lon.toFixed(4)}°E)`, st.note, st.side === 'CH' ? '🇨🇭 Zermatt' : st.side === 'BORDER' ? 'Border Link' : '🇮🇹 Cervino');
+        });
+      });
+      svg.querySelectorAll('[data-piste]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const p = PISTES[el.dataset.piste];
+          updateInspector(p.title, `${STATIONS[p.from].name} → ${STATIONS[p.to].name}`, p.note, p.diff === 'black' ? 'Easy Black / Steep Red' : p.diff === 'warn' ? 'Flat Crossing — Carry Speed' : 'Wide Snowboard Run');
+        });
+      });
+      svg.querySelectorAll('[data-lift]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const l = LIFTS[el.dataset.lift];
+          const live = getLiveLiftStatus(l.hours, getMountainNow());
+          const liveTag = live ? live.text : 'Lift Up';
+          updateInspector(l.label, `${STATIONS[l.from].name} → ${STATIONS[l.to].name} · ${l.hours} CET`, 'Active lift connection in this route.', liveTag);
+        });
+      });
+      svg.querySelectorAll('[data-trap]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const t = TRAPS.find(x => x.id === el.dataset.trap);
+          updateInspector(t.title, '', t.note, t.kind === 'closed' ? 'Closed Dec 15' : 'Snowboard Flat/Cat-Track Warning');
+        });
+      });
+      svg.querySelectorAll('[data-gps-user]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!gpsState.pos || !gpsState.analysis) return;
+          const p = gpsState.pos, a = gpsState.analysis;
+          const statusTxt = a.status === 'on_route'
+            ? `On proposed route — Step ${a.stepIdx + 1} (${a.matchLabel})`
+            : a.status === 'near_route'
+              ? `Near proposed route (${fmtMeters(a.routeDistM)} from Step ${a.stepIdx + 1})`
+              : `Off proposed route — nearest proposed junction is ${a.rejoinStation.name} (${fmtMeters(a.rejoinDistM)})`;
+          updateInspector(
+            gpsState.mode === 'live' ? 'Your Live GPS Position' : 'Simulated / Demo GPS Position',
+            `${p.lat.toFixed(5)}°N, ${p.lon.toFixed(5)}°E${p.alt != null ? ` · Alt ${p.alt} m` : ''}${p.acc != null ? ` · ±${p.acc} m` : ''}`,
+            `${statusTxt}. Nearest station: ${a.nearest.name} (${fmtMeters(a.minDistM)} away) in ${a.regionLabel}.`,
+            gpsState.mode === 'live' ? 'LIVE GPS' : 'GPS Preview'
+          );
+        });
+      });
+    }
+
+    // =========================================================================
+    // OFFLINE PWA SERVICE WORKER REGISTRATION & STATUS BADGE
+    // =========================================================================
+    let swCached = false;
+    function updateOfflineBadge() {
+      const badge = document.getElementById('offlineBadge');
+      if (!badge) return;
+      if (!navigator.onLine) {
+        badge.textContent = 'Offline Mode';
+        badge.className = 'px-2 py-0.5 text-xs font-medium rounded-full border border-amber-500/40 bg-amber-500/15 text-amber-500';
+      } else if (swCached) {
+        badge.textContent = 'Offline Ready';
+        badge.className = 'px-2 py-0.5 text-xs font-medium rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-500';
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then(() => navigator.serviceWorker.ready)
+          .then(() => {
+            swCached = true;
+            updateOfflineBadge();
+          })
+          .catch(() => {});
+      });
+    }
+    window.addEventListener('online', updateOfflineBadge);
+    window.addEventListener('offline', updateOfflineBadge);
+
+    let lastRenderedOptId = null;
+    function renderAll() {
+      const optId = getActiveOption().id;
+      if (lastRenderedOptId && lastRenderedOptId !== optId && gpsState.mode === 'sim') {
+        gpsState.simWaypoints = buildSimPathForActiveOption();
+        gpsState.simIndex = 0;
+      }
+      lastRenderedOptId = optId;
+
+      renderLiveBanner();
+      populateDemoPresets();
+      renderGpsBar();
+      renderDayTabs();
+      renderControls();
+      renderSidebar();
+      renderMap();
+    }
+
+    document.getElementById('gpsToggleBtn').addEventListener('click', toggleLiveGps);
+    document.getElementById('simPlayBtn').addEventListener('click', toggleRouteSimulation);
+    document.getElementById('gpsClearBtn').addEventListener('click', stopGpsAll);
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleColorScheme);
+    document.getElementById('demoPresetSelect').addEventListener('change', (e) => {
+      if (e.target.value) setDemoGpsStation(e.target.value);
+    });
+
+    document.getElementById('jumpNowBtn').addEventListener('click', () => {
+      const now = getMountainNow();
+      const todayIdx = getTodayDayIndex(now);
+      if (todayIdx >= 0) {
+        const alreadyToday = state.dayIndex === todayIdx;
+        state.dayIndex = todayIdx;
+        const opt = getActiveOption();
+        const liveStage = opt.stages.find(s => getStageTimingStatus(s, DAYS[todayIdx].id, now).kind === 'now');
+        if (alreadyToday && liveStage) {
+          state.stageId = state.stageId === liveStage.id ? 'all' : liveStage.id;
+        } else {
+          state.stageId = 'all';
+        }
+      } else {
+        state.dayIndex = now.isoDate > '2026-12-18' ? DAYS.length - 1 : 0;
+        state.stageId = 'all';
+      }
+      renderAll();
+    });
+
+    document.getElementById('toggleFlatsBtn').addEventListener('click', () => {
+      state.showFlats = !state.showFlats;
+      renderAll();
+    });
+    document.getElementById('toggleZoomBtn').addEventListener('click', () => {
+      state.focusMode = state.focusMode === 'full' ? 'auto' : 'full';
+      renderAll();
+    });
+    window.addEventListener('themechange', () => {
+      syncThemeMeta();
+      renderMap();
+    });
+
+    syncThemeMeta();
+    updateOfflineBadge();
+    renderAll();
+    setInterval(renderAll, 30000);
+  </script>
+</body>
+</html>

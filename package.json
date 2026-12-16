@@ -1,0 +1,13 @@
+{
+  "name": "cervinia-zermatt-gps",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-ready Cervinia–Valtournenche–Zermatt snowboard route & GPS PWA",
+  "scripts": {
+    "build:css": "tailwindcss -i src/input.css -o styles.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}
