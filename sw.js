@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cervino-gps-v1';
+const CACHE_NAME = 'cervino-gps-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',
