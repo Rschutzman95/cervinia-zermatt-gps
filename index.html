@@ -143,10 +143,36 @@
           </div>
         </div>
 
-        <!-- Scrollable Map Container for Mobile Readability -->
-        <div class="overflow-x-auto">
-          <div id="svgWrapper" class="min-w-[820px] w-full">
-            <svg id="mountainMap" viewBox="0 0 1040 690" class="w-full h-auto block select-none" role="img" aria-label="Connected Cervinia, Valtournenche, and Zermatt Snowboard Route Map"></svg>
+        <!-- Interactive Pan & Zoom Map Viewport -->
+        <div id="mapViewport" class="relative w-full overflow-hidden select-none bg-[var(--background)]">
+          <svg id="mountainMap" viewBox="0 0 1040 690" preserveAspectRatio="xMidYMid meet"
+               class="w-full h-[360px] sm:h-[500px] lg:h-[580px] block select-none"
+               role="img" aria-label="Connected Cervinia, Valtournenche, and Zermatt Snowboard Route Map"></svg>
+
+          <!-- Floating Zoom & GPS Center Controls (Glove-Friendly) -->
+          <div class="absolute top-2.5 right-2.5 z-10 flex flex-col gap-1.5" role="group" aria-label="Map zoom controls">
+            <button id="mapZoomInBtn" type="button" title="Zoom in" aria-label="Zoom in"
+              class="w-9 h-9 rounded-lg border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-sm text-[var(--foreground)] hover:border-[var(--primary)] shadow-md flex items-center justify-center text-lg font-bold leading-none transition">
+              +
+            </button>
+            <button id="mapZoomOutBtn" type="button" title="Zoom out" aria-label="Zoom out"
+              class="w-9 h-9 rounded-lg border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-sm text-[var(--foreground)] hover:border-[var(--primary)] shadow-md flex items-center justify-center text-lg font-bold leading-none transition">
+              −
+            </button>
+            <button id="mapZoomResetBtn" type="button" title="Reset zoom" aria-label="Reset zoom"
+              class="w-9 h-9 rounded-lg border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-sm text-[var(--foreground)] hover:border-[var(--primary)] shadow-md flex items-center justify-center text-[11px] font-mono font-bold leading-none transition">
+              1×
+            </button>
+            <button id="mapCenterGpsBtn" type="button" title="Center &amp; zoom on GPS location" aria-label="Center on GPS location"
+              class="w-9 h-9 rounded-lg border border-blue-500/50 bg-[var(--card)]/90 backdrop-blur-sm text-blue-500 hover:bg-blue-500/15 shadow-md flex items-center justify-center text-sm font-bold leading-none transition">
+              📍
+            </button>
+          </div>
+
+          <!-- Subtle Gesture Hint Pill -->
+          <div id="mapGestureHint"
+               class="pointer-events-none absolute bottom-2 left-2.5 z-10 px-2 py-0.5 rounded-md bg-[var(--card)]/85 border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] backdrop-blur-sm">
+            Pinch, double-tap, or +/− to zoom · Drag to pan
           </div>
         </div>
 
@@ -311,7 +337,7 @@
       full:            '0 0 1040 690',
       cervinia:        '10 285 620 395',
       valtournenche:   '510 300 520 380',
-      zermatt:         '10 10 1020 325',
+      zermatt:         '10 10 835 315',
       zermatt_glacier: '10 10 570 325',
       gornergrat:      '455 10 435 285',
       sunnegga:        '710 10 320 270'
@@ -1692,6 +1718,7 @@
         btn.addEventListener('click', () => {
           const rid = btn.dataset.reg;
           state.focusMode = rid;
+          syncCameraToFocusMode();
           const regObj = REGIONS.find(x => x.id === rid);
           if (regObj) updateInspector(regObj.short, `${regObj.country} · ${regObj.elev}`, regObj.desc, 'Valley / Region');
           renderAll();
@@ -1809,17 +1836,331 @@
       return `M ${a.x} ${a.y} Q ${p.cx} ${p.cy} ${b.x} ${b.y}`;
     }
 
+    // =========================================================================
+    // INTERACTIVE MAP PAN & ZOOM ENGINE (Pinch, 1-Finger Pan, Double-Tap, +/−, GPS Center)
+    // =========================================================================
+    const MAP_W = 1040;
+    const MAP_H = 690;
+    const MAP_ASPECT = MAP_W / MAP_H;
+    const MIN_ZOOM = 1;
+    const MAX_ZOOM = 5;
+
+    let mapCam = { x: 0, y: 0, w: MAP_W, h: MAP_H };
+    let didPanSuppressClick = false;
+
+    function getZoomLevel() {
+      return MAP_W / mapCam.w;
+    }
+
+    function clampCamera() {
+      mapCam.w = Math.max(MAP_W / MAX_ZOOM, Math.min(MAP_W / MIN_ZOOM, mapCam.w));
+      mapCam.h = mapCam.w / MAP_ASPECT;
+      mapCam.x = Math.max(0, Math.min(MAP_W - mapCam.w, mapCam.x));
+      mapCam.y = Math.max(0, Math.min(MAP_H - mapCam.h, mapCam.y));
+    }
+
+    function applyCameraToSvg() {
+      const svg = document.getElementById('mountainMap');
+      if (!svg) return;
+      svg.setAttribute('viewBox', `${mapCam.x.toFixed(1)} ${mapCam.y.toFixed(1)} ${mapCam.w.toFixed(1)} ${mapCam.h.toFixed(1)}`);
+
+      const zoom = getZoomLevel();
+      const zoomed = zoom > 1.03;
+      const vp = document.getElementById('mapViewport');
+      if (vp) vp.classList.toggle('is-zoomed', zoomed);
+
+      const resetBtn = document.getElementById('mapZoomResetBtn');
+      if (resetBtn) resetBtn.textContent = zoomed ? `${zoom.toFixed(1)}×` : '1×';
+
+      const hint = document.getElementById('mapGestureHint');
+      if (hint) {
+        hint.textContent = zoomed
+          ? 'Drag to pan · Pinch or − to zoom out'
+          : 'Pinch, double-tap, or +/− to zoom · Drag when zoomed';
+      }
+    }
+
+    function setCameraToBox(boxStr) {
+      const nums = String(boxStr || FOCUS_BOXES.full).trim().split(/\s+/).map(Number);
+      if (nums.length !== 4 || nums.some(n => !isFinite(n))) {
+        mapCam = { x: 0, y: 0, w: MAP_W, h: MAP_H };
+        applyCameraToSvg();
+        return;
+      }
+      const [bx, by, bw, bh] = nums;
+      let w = bw, h = bh;
+      if (w / h > MAP_ASPECT) {
+        h = w / MAP_ASPECT;
+      } else {
+        w = h * MAP_ASPECT;
+      }
+      const cx = bx + bw / 2;
+      const cy = by + bh / 2;
+      mapCam = { x: cx - w / 2, y: cy - h / 2, w, h };
+      clampCamera();
+      applyCameraToSvg();
+    }
+
+    function syncCameraToFocusMode() {
+      const opt = getActiveOption();
+      const box =
+        state.focusMode === 'full' ? FOCUS_BOXES.full :
+        state.focusMode === 'auto' ? (FOCUS_BOXES[opt.focus] || FOCUS_BOXES.full) :
+        (FOCUS_BOXES[state.focusMode] || FOCUS_BOXES.full);
+      setCameraToBox(box);
+    }
+
+    function getSvgRenderMetrics() {
+      const svg = document.getElementById('mountainMap');
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return { left: 0, top: 0, width: MAP_W, height: MAP_H };
+      const elemAspect = rect.width / rect.height;
+      let width, height, left, top;
+      if (elemAspect > MAP_ASPECT) {
+        height = rect.height;
+        width = height * MAP_ASPECT;
+        left = rect.left + (rect.width - width) / 2;
+        top = rect.top;
+      } else {
+        width = rect.width;
+        height = width / MAP_ASPECT;
+        left = rect.left;
+        top = rect.top + (rect.height - height) / 2;
+      }
+      return { left, top, width, height };
+    }
+
+    function clientToSvg(clientX, clientY) {
+      const m = getSvgRenderMetrics();
+      return {
+        x: mapCam.x + ((clientX - m.left) / m.width) * mapCam.w,
+        y: mapCam.y + ((clientY - m.top) / m.height) * mapCam.h
+      };
+    }
+
+    function zoomAtClient(factor, clientX, clientY) {
+      const m = getSvgRenderMetrics();
+      const anchor = clientToSvg(clientX, clientY);
+      const fracX = (clientX - m.left) / m.width;
+      const fracY = (clientY - m.top) / m.height;
+      const newW = Math.max(MAP_W / MAX_ZOOM, Math.min(MAP_W / MIN_ZOOM, mapCam.w / factor));
+      const newH = newW / MAP_ASPECT;
+      mapCam.w = newW;
+      mapCam.h = newH;
+      mapCam.x = anchor.x - fracX * newW;
+      mapCam.y = anchor.y - fracY * newH;
+      clampCamera();
+      applyCameraToSvg();
+    }
+
+    function zoomAtCenter(factor) {
+      const m = getSvgRenderMetrics();
+      zoomAtClient(factor, m.left + m.width / 2, m.top + m.height / 2);
+    }
+
+    function centerOnSvgPoint(sx, sy, targetZoom = 2.6) {
+      const z = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoom));
+      mapCam.w = MAP_W / z;
+      mapCam.h = mapCam.w / MAP_ASPECT;
+      mapCam.x = sx - mapCam.w / 2;
+      mapCam.y = sy - mapCam.h / 2;
+      clampCamera();
+      applyCameraToSvg();
+    }
+
+    function centerOnGps() {
+      if (gpsState.pos && gpsState.analysis && gpsState.analysis.onMountain) {
+        centerOnSvgPoint(gpsState.analysis.x, gpsState.analysis.y, Math.max(2.6, getZoomLevel()));
+        updateInspector(
+          'Centered on GPS Position',
+          `${gpsState.analysis.nearest.name} (${fmtMeters(gpsState.analysis.minDistM)})`,
+          'Pinch or use +/− to adjust zoom, or tap 1× to view the full map.',
+          gpsState.mode === 'live' ? 'LIVE GPS' : 'GPS'
+        );
+      } else if (gpsState.mode === 'off') {
+        startLiveGps();
+        updateInspector(
+          'Starting Live GPS…',
+          '',
+          'Once your satellite lock appears on the map, tap 📍 again to center and zoom on your location.',
+          'GPS'
+        );
+      } else {
+        updateInspector(
+          'GPS Not On Mountain Map',
+          gpsState.analysis && gpsState.analysis.distCervinia ? `${(gpsState.analysis.distCervinia / 1000).toFixed(1)} km from Cervinia` : 'Waiting for GPS lock…',
+          'Use "Test GPS Location" or "▶ Simulate Route" to preview on-mountain tracking and centering.',
+          'GPS Info'
+        );
+      }
+    }
+
+    function initMapPanZoom() {
+      const vp = document.getElementById('mapViewport');
+      const svg = document.getElementById('mountainMap');
+      if (!vp || !svg) return;
+
+      let pinchState = null;
+      let touchPan = null;
+      let mousePan = null;
+      let lastTap = { time: 0, x: 0, y: 0 };
+
+      const isControlTarget = (el) => el && el.closest && Boolean(el.closest('[role="group"]'));
+
+      vp.addEventListener('touchstart', (e) => {
+        if (isControlTarget(e.target)) return;
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          touchPan = null;
+          const t0 = e.touches[0], t1 = e.touches[1];
+          const midX = (t0.clientX + t1.clientX) / 2;
+          const midY = (t0.clientY + t1.clientY) / 2;
+          pinchState = {
+            dist: Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY)),
+            midSvg: clientToSvg(midX, midY),
+            startW: mapCam.w
+          };
+          didPanSuppressClick = true;
+        } else if (e.touches.length === 1) {
+          pinchState = null;
+          const t = e.touches[0];
+          const now = Date.now();
+          if (now - lastTap.time < 300 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30) {
+            e.preventDefault();
+            lastTap.time = 0;
+            if (getZoomLevel() >= 2.2) {
+              state.focusMode = 'full';
+              syncCameraToFocusMode();
+              renderControls();
+            } else {
+              zoomAtClient(2.2, t.clientX, t.clientY);
+            }
+            didPanSuppressClick = true;
+            return;
+          }
+          lastTap = { time: now, x: t.clientX, y: t.clientY };
+
+          if (getZoomLevel() > 1.03) {
+            touchPan = {
+              startX: t.clientX,
+              startY: t.clientY,
+              camX: mapCam.x,
+              camY: mapCam.y,
+              moved: false
+            };
+          }
+        }
+      }, { passive: false });
+
+      vp.addEventListener('touchmove', (e) => {
+        if (isControlTarget(e.target)) return;
+        if (e.touches.length === 2 && pinchState) {
+          e.preventDefault();
+          const t0 = e.touches[0], t1 = e.touches[1];
+          const curDist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+          const midX = (t0.clientX + t1.clientX) / 2;
+          const midY = (t0.clientY + t1.clientY) / 2;
+          const m = getSvgRenderMetrics();
+          const scale = curDist / pinchState.dist;
+          const newW = Math.max(MAP_W / MAX_ZOOM, Math.min(MAP_W / MIN_ZOOM, pinchState.startW / scale));
+          const newH = newW / MAP_ASPECT;
+          const fracX = (midX - m.left) / m.width;
+          const fracY = (midY - m.top) / m.height;
+          mapCam.w = newW;
+          mapCam.h = newH;
+          mapCam.x = pinchState.midSvg.x - fracX * newW;
+          mapCam.y = pinchState.midSvg.y - fracY * newH;
+          clampCamera();
+          applyCameraToSvg();
+        } else if (e.touches.length === 1 && touchPan) {
+          const t = e.touches[0];
+          const dx = t.clientX - touchPan.startX;
+          const dy = t.clientY - touchPan.startY;
+          if (Math.hypot(dx, dy) > 6) {
+            touchPan.moved = true;
+            didPanSuppressClick = true;
+          }
+          if (touchPan.moved) {
+            e.preventDefault();
+            const m = getSvgRenderMetrics();
+            mapCam.x = touchPan.camX - (dx / m.width) * mapCam.w;
+            mapCam.y = touchPan.camY - (dy / m.height) * mapCam.h;
+            clampCamera();
+            applyCameraToSvg();
+          }
+        }
+      }, { passive: false });
+
+      vp.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2) pinchState = null;
+        if (e.touches.length === 0) {
+          touchPan = null;
+          setTimeout(() => { didPanSuppressClick = false; }, 60);
+        }
+      });
+
+      // Desktop mouse drag-to-pan when zoomed
+      vp.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || isControlTarget(e.target) || getZoomLevel() <= 1.03) return;
+        mousePan = {
+          startX: e.clientX,
+          startY: e.clientY,
+          camX: mapCam.x,
+          camY: mapCam.y,
+          moved: false
+        };
+        vp.classList.add('is-dragging');
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!mousePan) return;
+        const dx = e.clientX - mousePan.startX;
+        const dy = e.clientY - mousePan.startY;
+        if (Math.hypot(dx, dy) > 5) {
+          mousePan.moved = true;
+          didPanSuppressClick = true;
+        }
+        if (mousePan.moved) {
+          const m = getSvgRenderMetrics();
+          mapCam.x = mousePan.camX - (dx / m.width) * mapCam.w;
+          mapCam.y = mousePan.camY - (dy / m.height) * mapCam.h;
+          clampCamera();
+          applyCameraToSvg();
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!mousePan) return;
+        mousePan = null;
+        vp.classList.remove('is-dragging');
+        setTimeout(() => { didPanSuppressClick = false; }, 40);
+      });
+
+      // Desktop trackpad pinch (ctrlKey) or wheel zoom while already zoomed
+      vp.addEventListener('wheel', (e) => {
+        if (!(e.ctrlKey || e.metaKey || getZoomLevel() > 1.03)) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+        zoomAtClient(factor, e.clientX, e.clientY);
+      }, { passive: false });
+
+      // Suppress accidental node click right after panning/pinching
+      svg.addEventListener('click', (e) => {
+        if (didPanSuppressClick) {
+          e.stopPropagation();
+          e.preventDefault();
+          didPanSuppressClick = false;
+        }
+      }, true);
+    }
+
     function renderMap() {
       const svg = document.getElementById('mountainMap');
       const opt = getActiveOption();
       const { liftSteps, pisteSteps, nodeSteps } = buildActiveLookup();
       const light = isLightMode();
 
-      const viewBox =
-        state.focusMode === 'full' ? FOCUS_BOXES.full :
-        state.focusMode === 'auto' ? (FOCUS_BOXES[opt.focus] || FOCUS_BOXES.full) :
-        (FOCUS_BOXES[state.focusMode] || FOCUS_BOXES.full);
-      svg.setAttribute('viewBox', viewBox);
+      applyCameraToSvg();
 
       const col = light ? {
         canvasBg: '#f1f5f9',
@@ -2256,13 +2597,25 @@
     });
     document.getElementById('toggleZoomBtn').addEventListener('click', () => {
       state.focusMode = state.focusMode === 'full' ? 'auto' : 'full';
+      syncCameraToFocusMode();
       renderAll();
     });
+    document.getElementById('mapZoomInBtn').addEventListener('click', () => zoomAtCenter(1.45));
+    document.getElementById('mapZoomOutBtn').addEventListener('click', () => zoomAtCenter(1 / 1.45));
+    document.getElementById('mapZoomResetBtn').addEventListener('click', () => {
+      state.focusMode = 'full';
+      syncCameraToFocusMode();
+      renderControls();
+    });
+    document.getElementById('mapCenterGpsBtn').addEventListener('click', centerOnGps);
+
     window.addEventListener('themechange', () => {
       syncThemeMeta();
       renderMap();
     });
 
+    initMapPanZoom();
+    syncCameraToFocusMode();
     syncThemeMeta();
     updateOfflineBadge();
     renderAll();

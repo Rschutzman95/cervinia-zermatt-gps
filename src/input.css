@@ -120,6 +120,16 @@ body {
 .map-node:hover {
   filter: brightness(1.12);
 }
+#mapViewport {
+  touch-action: pan-y;
+}
+#mapViewport.is-zoomed {
+  touch-action: none;
+  cursor: grab;
+}
+#mapViewport.is-dragging {
+  cursor: grabbing;
+}
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
