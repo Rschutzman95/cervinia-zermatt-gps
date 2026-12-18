@@ -218,67 +218,76 @@
     ];
 
     // =========================================================================
-    // REAL-WORLD CONNECTED JUNCTION NODES
-    // Every lift & piste starts and terminates at real lift stations or mid-route junctions.
+    // REAL-WORLD CONNECTED JUNCTION NODES (ZERO COMBINED LOCATIONS)
+    // Every lift & piste starts and terminates at its own distinct real-world station.
     // =========================================================================
     const STATIONS = {
-      // ITALY - Breuil-Cervinia Bowl
-      cervinia:          { id: 'cervinia',          name: 'Breuil-Cervinia',    fullName: 'Breuil-Cervinia Village (Cretaz + Plan Maison Bases)', elev: '2,050 m', elevM: 2050, lat: 45.9344, lon: 7.6311, regionId: 'cervinia', x: 265, y: 615, side: 'IT', type: 'village', hours: 'Plan Maison 08:30–16:50 · Cretaz 09:00–16:00', note: 'Village base & rental shops. Cretaz chair and Breuil–Plan Maison cable car both start right in town.' },
-      plan_torrette:     { id: 'plan_torrette',     name: 'Plan Torrette',      fullName: 'Plan Torrette (Cretaz Top / Pancheron Base)', elev: '2,471 m', elevM: 2471, lat: 45.9462, lon: 7.6435, regionId: 'cervinia', x: 185, y: 505, side: 'IT', type: 'junction', hours: 'Cretaz Top · Pancheron Base (09:00–15:50)', note: 'KEY MID-MOUNTAIN JUNCTION: Top of Cretaz chair, base of Pancheron chair, AND reachable downhill from Plan Maison via piste #4!' },
-      pancheron:         { id: 'pancheron',         name: 'Pancheron Top',      fullName: 'Pancheron Summit', elev: '2,950 m', elevM: 2950, lat: 45.9598, lon: 7.6555, regionId: 'cervinia', x: 118, y: 388, side: 'IT', type: 'chair', hours: 'Pancheron 6-pack 09:00–15:50', note: 'Best sustained pitch in Cervinia! Wide steeper reds #24, #26 (SBX), and #29 all drop right back into Plan Torrette.' },
-      plan_maison:       { id: 'plan_maison',       name: 'Plan Maison',        fullName: 'Plan Maison Main Hub', elev: '2,555 m', elevM: 2555, lat: 45.9416, lon: 7.6548, regionId: 'cervinia', x: 350, y: 500, side: 'IT', type: 'hub', hours: 'Cable car 08:30–16:50 · Chair 09:10–15:50', note: 'Central Cervinia crossroads. From here: ride Fornet up, Cime Bianche Laghi across, ski #4 into Plan Torrette/Pancheron, or #5 directly to town.' },
-      fornet:            { id: 'fornet',            name: 'Fornet',             fullName: 'Fornet Mid-Station', elev: '3,032 m', elevM: 3032, lat: 45.9442, lon: 7.6845, regionId: 'cervinia', x: 305, y: 405, side: 'IT', type: 'chair', hours: '09:15–16:00', note: 'Mid-station between Plan Maison and Bontadini. Wide highway reds #6.0 and #47 drop straight back into Plan Maison.' },
-      bontadini:         { id: 'bontadini',         name: 'Bontadini / Theodul',fullName: 'Bontadini / Colle del Teodulo', elev: '3,332 m', elevM: 3332, lat: 45.9441, lon: 7.7084, regionId: 'cervinia', x: 278, y: 325, side: 'IT', type: 'chair', hours: '09:20–16:00', note: 'High-altitude cruiser top (#6, #46 back to Fornet) and landing point for #6a coming back from Switzerland (Plateau Rosa).' },
-      cime_bianche:      { id: 'cime_bianche',      name: 'Cime Bianche Laghi', fullName: 'Cime Bianche Laghi Gondola Top (OPEN Dec 18)', elev: '2,812 m', elevM: 2812, lat: 45.9297, lon: 7.6803, regionId: 'cervinia', x: 505, y: 430, side: 'IT', type: 'hub', hours: '09:00–16:20 (may close 20 min early in weather)', note: 'OPEN Dec 18! Ski #7.0 down to Lago Goillet base to catch Goillet chair into Valtournenche (Plateau Rosa cable car to Zermatt is CLOSED today).' },
-      lago_goillet:      { id: 'lago_goillet',      name: 'Lago Goillet',       fullName: 'Lago Goillet (Goillet Chair Base · OPEN Dec 18)', elev: '2,516 m', elevM: 2516, lat: 45.9292, lon: 7.6650, regionId: 'cervinia', x: 565, y: 515, side: 'IT', type: 'junction', hours: 'Goillet Chair 09:15–15:50 (OPEN)', note: 'KEY VALTOURNENCHE GATEWAY (OPEN Dec 18): Ski #7.0 down from Cime Bianche Laghi to board Goillet chair up to Colle Cime Bianche. Returning via #36/#37 lands here → #7.00 straight to Cervinia!' },
-      cielo_alto:        { id: 'cielo_alto',        name: 'Cielo Alto (Trees)', fullName: 'Cielo Alto Summit (Tree Line · OPEN Dec 18)', elev: '2,450 m', elevM: 2450, lat: 45.9222, lon: 7.6415, regionId: 'cervinia', x: 435, y: 590, side: 'IT', type: 'chair', hours: '08:30–16:15 (OPEN)', note: 'OPEN Dec 18! Only tree-lined terrain in Cervinia (#21, #16/#16bis back to town) — ideal whiteout storm backup.' },
+      // ITALY - Breuil-Cervinia Base Stations (Separate Village Bases)
+      cretaz_base:       { id: 'cretaz_base',       name: 'Cretaz Base',        fullName: 'Cretaz Chair Base (Locker & Rental · Via Bich)', elev: '2,009 m', elevM: 2009, lat: 45.9344, lon: 7.6311, regionId: 'cervinia', x: 215, y: 616, side: 'IT', type: 'village', hours: 'Cretaz 6-pack 09:00–16:00 (OPEN Dec 18)', note: 'YOUR HOME BASE (Locker & Rental): Cretaz 6-pack starts right here. Pistes #2 & #3.00 finish here; connect on-snow to Plan Maison via Cretaz → Plan Torrette → Pancheron → #5a/#6.' },
+      plan_maison_base:  { id: 'plan_maison_base',  name: 'Plan Maison Base',   fullName: 'Plan Maison Gondola & Cable Car Base (Bardoney)', elev: '2,025 m', elevM: 2025, lat: 45.9325, lon: 7.6368, regionId: 'cervinia', x: 345, y: 618, side: 'IT', type: 'village', hours: 'Cable car 08:30–16:50 · Gondola 08:45–16:00 (OPEN)', note: 'Separate base ~5 min walk east of Cretaz Base (Via Funivie / Bardoney). Piste #5 and #7.00 Ventina Bardoney (returning from Valtournenche) finish right here.' },
+      cielo_alto_base:   { id: 'cielo_alto_base',   name: 'Cielo Alto Base',    fullName: 'Cielo Alto Chair Base (Strada del Cielo Alto)', elev: '2,080 m', elevM: 2080, lat: 45.9255, lon: 7.6395, regionId: 'cervinia', x: 478, y: 638, side: 'IT', type: 'village', hours: 'Cielo Alto Chair 08:30–16:15 (OPEN Dec 18)', note: 'Separate upper-village base for Cielo Alto Chair. Runs #21 & #16/#16bis loop back here (#34 links toward Plan Maison Gondola Base).' },
+
+      // ITALY - Breuil-Cervinia Upper Bowl
+      plan_torrette:     { id: 'plan_torrette',     name: 'Plan Torrette',      fullName: 'Plan Torrette (Cretaz Top · Pancheron Base)', elev: '2,471 m', elevM: 2471, lat: 45.9462, lon: 7.6435, regionId: 'cervinia', x: 185, y: 505, side: 'IT', type: 'junction', hours: 'Cretaz 09:00–16:00 · Pancheron 09:00–15:50 (OPEN)', note: 'KEY MID-MOUNTAIN JUNCTION: Top of Cretaz 6-pack, base of Pancheron 6-pack, and reachable downhill from Plan Maison via piste #4.' },
+      pancheron:         { id: 'pancheron',         name: 'Pancheron Top',      fullName: 'Pancheron Summit (OPEN Dec 18)', elev: '2,950 m', elevM: 2950, lat: 45.9598, lon: 7.6555, regionId: 'cervinia', x: 118, y: 388, side: 'IT', type: 'chair', hours: 'Pancheron 6-pack 09:00–15:50 (OPEN)', note: 'Best sustained pitch in Cervinia! Lap #24/#26/#29 back to Plan Torrette, OR take piste #5a/#6 directly into Plan Maison without walking to the gondola.' },
+      plan_maison:       { id: 'plan_maison',       name: 'Plan Maison',        fullName: 'Plan Maison Hub (OPEN Dec 18)', elev: '2,555 m', elevM: 2555, lat: 45.9416, lon: 7.6548, regionId: 'cervinia', x: 350, y: 500, side: 'IT', type: 'hub', hours: 'Cable car 08:30–16:50 · Plan Maison Chair 09:10–15:50', note: 'Central Cervinia crossroads. Reachable from Cretaz Base via Pancheron → #5a/#6, or via Breuil–Plan Maison gondola. Catch Cime Bianche Gondola or Plan Maison Chair here.' },
+      plan_maison_top:   { id: 'plan_maison_top',   name: 'Plan Maison Top',    fullName: 'Plan Maison Chair Top (Fornet Base · OPEN Dec 18)', elev: '2,876 m', elevM: 2876, lat: 45.9430, lon: 7.6700, regionId: 'cervinia', x: 332, y: 448, side: 'IT', type: 'junction', hours: 'Plan Maison Chair 09:10–15:50 · Fornet 09:15–16:00', note: 'Top of Plan Maison Chair and base of Fornet Chair — midpoint on the climb up to Fornet & Bontadini.' },
+      fornet:            { id: 'fornet',            name: 'Fornet Top',         fullName: 'Fornet Chair Summit (Bontadini Base · OPEN Dec 18)', elev: '3,032 m', elevM: 3032, lat: 45.9442, lon: 7.6845, regionId: 'cervinia', x: 305, y: 392, side: 'IT', type: 'chair', hours: 'Fornet 09:15–16:00 · Bontadini 09:20–16:00 (OPEN)', note: 'Top of Fornet Chair and base of Bontadini Chair. Wide highway reds #6.0 and #47 drop straight back into Plan Maison.' },
+      bontadini:         { id: 'bontadini',         name: 'Bontadini Top',      fullName: 'Bontadini Summit (Colle del Teodulo · OPEN Dec 18)', elev: '3,332 m', elevM: 3332, lat: 45.9441, lon: 7.7084, regionId: 'cervinia', x: 278, y: 325, side: 'IT', type: 'chair', hours: 'Bontadini Chair 09:20–16:00 (OPEN)', note: 'High-altitude cruiser top (#6 & #46 back to Fornet) and landing point for #6a when returning from Switzerland.' },
+      cime_bianche:      { id: 'cime_bianche',      name: 'Cime Bianche Laghi', fullName: 'Cime Bianche Laghi Gondola Top (OPEN Dec 18)', elev: '2,812 m', elevM: 2812, lat: 45.9297, lon: 7.6803, regionId: 'cervinia', x: 505, y: 430, side: 'IT', type: 'hub', hours: '09:00–16:20 (may close 20 min early in weather)', note: 'OPEN Dec 18! Ski #7.0 down to Lago Goillet to catch Goillet Chair into Valtournenche (Plateau Rosa cable car to Zermatt is CLOSED today).' },
+      lago_goillet:      { id: 'lago_goillet',      name: 'Lago Goillet',       fullName: 'Lago Goillet (Goillet Chair Base · OPEN Dec 18)', elev: '2,516 m', elevM: 2516, lat: 45.9292, lon: 7.6650, regionId: 'cervinia', x: 565, y: 515, side: 'IT', type: 'junction', hours: 'Goillet Chair 09:15–15:50 (OPEN)', note: 'VALTOURNENCHE GATEWAY (OPEN Dec 18): Ski #7.0 down from Cime Bianche Laghi to board Goillet Chair. Returning via #36/#37 lands here → #7.00 straight to Plan Maison Gondola Base!' },
+      cielo_alto:        { id: 'cielo_alto',        name: 'Cielo Alto Top',     fullName: 'Cielo Alto Summit (Tree Line · OPEN Dec 18)', elev: '2,450 m', elevM: 2450, lat: 45.9222, lon: 7.6415, regionId: 'cervinia', x: 486, y: 580, side: 'IT', type: 'chair', hours: 'Cielo Alto Chair 08:30–16:15 (OPEN)', note: 'OPEN Dec 18 until 16:15! Only tree-lined terrain in Cervinia (#21 & #16/#16bis back to Cielo Alto Base) — ideal whiteout storm backup.' },
 
       // BORDER & RIDGE PASSES
-      plateau_rosa:      { id: 'plateau_rosa',      name: 'Plateau Rosa (Closed)', fullName: 'Plateau Rosa / Testa Grigia (CLOSED Dec 18)', elev: '3,480 m', elevM: 3480, lat: 45.9353, lon: 7.7075, regionId: 'zermatt_glacier', x: 465, y: 295, side: 'BORDER', type: 'border', hours: 'CLOSED Dec 18 (11:45 CET) · Link to Zermatt CLOSED', note: 'CLOSED Dec 18: Plateau Rosa cable car, Matterhorn Glacier Ride II, and Zermatt↔Cervinia link (ski & foot) are CLOSED today. Ride Italian side / Valtournenche instead!' },
-      colle_cime_bianche:{ id: 'colle_cime_bianche',name: 'Colle Cime Bianche', fullName: 'Colle Cime Bianche / Gran Sometta Ridge (OPEN Dec 18)', elev: '3,090 m', elevM: 3090, lat: 45.9165, lon: 7.6815, regionId: 'valtournenche', x: 678, y: 398, side: 'IT', type: 'junction', hours: 'Goillet 09:15–15:50 · Gran Sometta 09:30–15:50 (BOTH OPEN)', note: 'VALTOURNENCHE RIDGE LINK OPEN Dec 18! Top of Goillet (from Cervinia) and Gran Sometta (from Valtournenche). Drop east on #10/#11 into Valtournenche, or west on #36/#37 back to Lago Goillet.' },
+      plateau_rosa:      { id: 'plateau_rosa',      name: 'Plateau Rosa',       fullName: 'Plateau Rosa (Testa Grigia · CLOSED Dec 18)', elev: '3,480 m', elevM: 3480, lat: 45.9353, lon: 7.7075, regionId: 'zermatt_glacier', x: 465, y: 295, side: 'BORDER', type: 'border', hours: 'CLOSED Dec 18 (11:45 CET) · Zermatt Link CLOSED', note: 'CLOSED Dec 18: Plateau Rosa cable car, Matterhorn Glacier Ride II, and Zermatt↔Cervinia link (ski & foot) are CLOSED today. Ride Italian side / Valtournenche instead!' },
+      colle_cime_bianche:{ id: 'colle_cime_bianche',name: 'Colle Cime Bianche', fullName: 'Colle Cime Bianche Ridge Pass (OPEN Dec 18)', elev: '3,090 m', elevM: 3090, lat: 45.9165, lon: 7.6815, regionId: 'valtournenche', x: 678, y: 398, side: 'IT', type: 'junction', hours: 'Goillet 09:15–15:50 · Gran Sometta 09:30–15:50 (OPEN)', note: 'VALTOURNENCHE RIDGE LINK OPEN Dec 18! Top of Goillet (from Cervinia) and Gran Sometta (from Valtournenche). Drop east on #10/#11, or west on #36/#37 back to Lago Goillet.' },
 
-      // ITALY - Valtournenche Valley
-      bec_carre:         { id: 'bec_carre',         name: 'Bec Carré',          fullName: 'Bec Carré / Du Col Ridge (OPEN Dec 18)', elev: '2,900 m', elevM: 2900, lat: 45.9082, lon: 7.6745, regionId: 'valtournenche', x: 838, y: 448, side: 'IT', type: 'chair', hours: 'Bec Carré 09:05–15:45 · Gran Sometta 09:30–15:50 (OPEN)', note: 'ALL 8/8 Valtournenche lifts & 14/14 slopes OPEN Dec 18! Wide runs #10/#11 feed here, #12/#15 drop to Salette/Motta, and Gran Sometta returns to Colle Cime Bianche (closes 15:50).' },
-      salette:           { id: 'salette',           name: 'Salette / Motta',    fullName: 'Salette / Motta Mid-Station (OPEN Dec 18)', elev: '2,245 m', elevM: 2245, lat: 45.8995, lon: 7.6440, regionId: 'valtournenche', x: 805, y: 542, side: 'IT', type: 'hub', hours: 'Motta 08:50–16:10 · Salette 08:40–16:45 (OPEN)', note: 'OPEN Dec 18 — TURNAROUND FOR BOARDERS: Lower elevation gives better visibility in snow; ride Motta + Bec Carré back up to skip the flat #1 Reine Blanche bassa valley run-out.' },
-      valtournenche:     { id: 'valtournenche',     name: 'Valtournenche Town', fullName: 'Valtournenche Village (Skip Bottom Flat)', elev: '1,524 m', elevM: 1524, lat: 45.8833, lon: 7.6167, regionId: 'valtournenche', x: 912, y: 625, side: 'IT', type: 'avoid', hours: 'Salette Gondola 08:40–16:45 (last descent 17:00)', note: 'Bottom of #1 Reine Blanche bassa (open Dec 18) has long flat run-out stretches, especially in fresh snow — turn around at Salette/Motta.' },
+      // ITALY - Valtournenche Valley (Distinct Stations: Bec Carré, Alpe Motta, Salette, Village)
+      bec_carre:         { id: 'bec_carre',         name: 'Bec Carré Top',      fullName: 'Bec Carré Summit (OPEN Dec 18)', elev: '2,900 m', elevM: 2900, lat: 45.9082, lon: 7.6745, regionId: 'valtournenche', x: 842, y: 444, side: 'IT', type: 'chair', hours: 'Bec Carré 09:05–15:45 · Gran Sometta 09:30–15:50 (OPEN)', note: 'ALL 8/8 Valtournenche lifts & 14/14 slopes OPEN Dec 18! Wide runs #10/#11 feed here, #12/#15 drop to Alpe Motta, and Gran Sometta returns to Colle Cime Bianche (last lift 15:50).' },
+      motta_top:         { id: 'motta_top',         name: 'Alpe Motta',         fullName: 'Alpe Motta (Motta Top · Bec Carré Base · OPEN Dec 18)', elev: '2,430 m', elevM: 2430, lat: 45.9035, lon: 7.6565, regionId: 'valtournenche', x: 824, y: 506, side: 'IT', type: 'junction', hours: 'Motta Chair 08:50–16:10 · Bec Carré 09:05–15:45 (OPEN)', note: 'Mid-mountain Valtournenche hub: top of Motta Chair and base of Bec Carré Chair! Lap #12/#15 right back here, or drop #4/#8bis down to Salette Gondola Top.' },
+      salette:           { id: 'salette',           name: 'Salette Top',        fullName: 'Salette Gondola Top (Motta Base · OPEN Dec 18)', elev: '2,245 m', elevM: 2245, lat: 45.8995, lon: 7.6440, regionId: 'valtournenche', x: 784, y: 566, side: 'IT', type: 'hub', hours: 'Salette Gondola 08:40–16:45 · Motta Chair 08:50–16:10', note: 'OPEN Dec 18 — TURNAROUND FOR BOARDERS: Lower elevation gives great contrast in snow. Ride Motta Chair up to Alpe Motta so you skip the flat #1 Reine Blanche bassa run-out.' },
+      valtournenche:     { id: 'valtournenche',     name: 'Valtournenche Village', fullName: 'Valtournenche Gondola Base (Skip Flat Run-Out)', elev: '1,524 m', elevM: 1524, lat: 45.8833, lon: 7.6167, regionId: 'valtournenche', x: 916, y: 636, side: 'IT', type: 'avoid', hours: 'Salette Gondola 08:40–16:45 (last descent 17:00)', note: 'Bottom of #1 Reine Blanche bassa (open Dec 18) has long flat run-out stretches, especially in fresh snow — turn around at Salette Top.' },
 
       // SWITZERLAND - Zermatt
-      klein_matterhorn:  { id: 'klein_matterhorn',  name: 'Klein Matterhorn',   fullName: 'Klein Matterhorn / Matterhorn Glacier Paradise', elev: '3,883 m', elevM: 3883, lat: 45.9383, lon: 7.7297, regionId: 'zermatt_glacier', x: 398, y: 245, side: 'CH', type: 'peak', hours: 'Glacier Ride I OPEN · Glacier Ride II CLOSED (Dec 18)', note: 'Glacier Ride I is open on the Swiss side, but Glacier Ride II & the border link to Cervinia are CLOSED Dec 18.' },
-      furggsattel:       { id: 'furggsattel',       name: 'Furggsattel (Closed)',fullName: 'Furggsattel 6-Pack Summit (CLOSED Dec 18)', elev: '3,365 m', elevM: 3365, lat: 45.9516, lon: 7.7028, regionId: 'zermatt_glacier', x: 235, y: 210, side: 'CH', type: 'avoid', hours: 'CLOSED Dec 18 (11:45 CET)', note: 'CLOSED Dec 18 (along with Zermatt↔Cervinia border link & Glacier Ride II).' },
+      klein_matterhorn:  { id: 'klein_matterhorn',  name: 'Klein Matterhorn',   fullName: 'Klein Matterhorn (Glacier Paradise)', elev: '3,883 m', elevM: 3883, lat: 45.9383, lon: 7.7297, regionId: 'zermatt_glacier', x: 398, y: 245, side: 'CH', type: 'peak', hours: 'Glacier Ride I OPEN · Glacier Ride II CLOSED (Dec 18)', note: 'Glacier Ride I is open on the Swiss side, but Glacier Ride II & the border link to Cervinia are CLOSED Dec 18.' },
+      furggsattel:       { id: 'furggsattel',       name: 'Furggsattel Top',    fullName: 'Furggsattel 6-Pack Summit (CLOSED Dec 18)', elev: '3,365 m', elevM: 3365, lat: 45.9516, lon: 7.7028, regionId: 'zermatt_glacier', x: 235, y: 210, side: 'CH', type: 'avoid', hours: 'CLOSED Dec 18 (11:45 CET)', note: 'CLOSED Dec 18 (along with Zermatt↔Cervinia border link & Glacier Ride II).' },
       trockener_steg:    { id: 'trockener_steg',    name: 'Trockener Steg',     fullName: 'Trockener Steg Glacier Hub', elev: '2,939 m', elevM: 2939, lat: 45.9714, lon: 7.7224, regionId: 'zermatt_glacier', x: 382, y: 175, side: 'CH', type: 'hub', hours: 'Matterhorn Exp OPEN · Border Link CLOSED Dec 18', note: 'Zermatt glacier hub — not reachable from Cervinia today (Dec 18) because Plateau Rosa & border link are closed.' },
       furgg:             { id: 'furgg',             name: 'Furgg',              fullName: 'Furgg Mid-Station (Reopened CH-side Dec 18)', elev: '2,432 m', elevM: 2432, lat: 45.9876, lon: 7.7210, regionId: 'zermatt_glacier', x: 358, y: 108, side: 'CH', type: 'hub', hours: 'Matterhorn Express 08:50–16:15 (OPEN CH-side)', note: 'Reopened on the Swiss side Dec 18, though Zermatt↔Cervinia border link is closed today.' },
-      furi:              { id: 'furi',              name: 'Furi Valley',        fullName: 'Furi Transfer Station', elev: '1,867 m', elevM: 1867, lat: 46.0014, lon: 7.7322, regionId: 'zermatt_glacier', x: 495, y: 76, side: 'CH', type: 'hub', hours: 'Matterhorn Exp & Riffelberg Exp OPEN (CH-side)', note: 'Valley transfer hub on the Swiss side (unreachable from Cervinia while border link is closed Dec 18).' },
+      furi:              { id: 'furi',              name: 'Furi',               fullName: 'Furi Valley Transfer Station', elev: '1,867 m', elevM: 1867, lat: 46.0014, lon: 7.7322, regionId: 'zermatt_glacier', x: 495, y: 76, side: 'CH', type: 'hub', hours: 'Matterhorn Exp & Riffelberg Exp OPEN (CH-side)', note: 'Valley transfer hub on the Swiss side (unreachable from Cervinia while border link is closed Dec 18).' },
       riffelberg:        { id: 'riffelberg',        name: 'Riffelberg',         fullName: 'Riffelberg (Gifthittli Base)', elev: '2,582 m', elevM: 2582, lat: 45.9931, lon: 7.7550, regionId: 'gornergrat', x: 678, y: 128, side: 'CH', type: 'hub', hours: 'Riffelberg Exp 08:40–15:45 · Gifthittli 08:50–15:40', note: 'Gornergrat base hub on the Swiss side (unreachable from Cervinia while border link is closed Dec 18).' },
-      gornergrat:        { id: 'gornergrat',        name: 'Gornergrat / Gifthittli', fullName: 'Gornergrat / Gifthittli Top', elev: '2,930–3,089 m', elevM: 3000, lat: 45.9833, lon: 7.7822, regionId: 'gornergrat', x: 765, y: 185, side: 'CH', type: 'chair', hours: 'Gifthittli 08:50–15:40', note: 'Wide sunny high-alpine runs (#35/#36) on the Swiss side.' },
-      sunnegga:          { id: 'sunnegga',          name: 'Sunnegga / Rothorn', fullName: 'Sunnegga / Rothorn (Skip on Day Trip)', elev: '2,288–3,103 m', elevM: 2288, lat: 46.0169, lon: 7.7703, regionId: 'sunnegga', x: 910, y: 74, side: 'CH', type: 'avoid', hours: 'Skip on Cervinia day trip', note: 'Separate valley across Findelbach. Linking via Patrullarve involves narrow cat tracks and risks your 14:50 border return cutoff.' }
+      gornergrat:        { id: 'gornergrat',        name: 'Gifthittli Top',     fullName: 'Gifthittli Summit (Gornergrat Sector)', elev: '2,930 m', elevM: 2930, lat: 45.9833, lon: 7.7822, regionId: 'gornergrat', x: 765, y: 185, side: 'CH', type: 'chair', hours: 'Gifthittli 08:50–15:40', note: 'Wide sunny high-alpine runs (#35/#36) on the Swiss side.' },
+      sunnegga:          { id: 'sunnegga',          name: 'Sunnegga',           fullName: 'Sunnegga Station (Skip on Day Trip)', elev: '2,288 m', elevM: 2288, lat: 46.0169, lon: 7.7703, regionId: 'sunnegga', x: 910, y: 74, side: 'CH', type: 'avoid', hours: 'Skip on Cervinia day trip', note: 'Separate valley across Findelbach. Linking via Patrullarve involves narrow cat tracks and risks the 14:50 border return cutoff.' }
     };
 
     // =========================================================================
-    // DIRECTED LIFTS (exact from -> to station endpoints)
+    // DIRECTED LIFTS (each lift is a single real lift with exact start -> end stations)
     // =========================================================================
     const LIFTS = {
-      l_cretaz:         { from: 'cervinia',       to: 'plan_torrette',      label: 'Cretaz 6-pack',        hours: '09:00–16:00' },
-      l_pancheron:      { from: 'plan_torrette',  to: 'pancheron',          label: 'Pancheron 6-pack',     hours: '09:00–15:50' },
-      l_plan_maison:    { from: 'cervinia',       to: 'plan_maison',        label: 'Breuil–Plan Maison',   hours: '08:30–16:50' },
-      l_fornet:         { from: 'plan_maison',    to: 'fornet',             label: 'Plan Maison + Fornet', hours: '09:10–16:00' },
-      l_bontadini:      { from: 'fornet',         to: 'bontadini',          label: 'Bontadini',            hours: '09:20–16:00' },
-      l_cime:           { from: 'plan_maison',    to: 'cime_bianche',       label: 'Cime Bianche Gondola', hours: '09:00–16:20' },
-      l_plateau:        { from: 'cime_bianche',   to: 'plateau_rosa',       label: 'Plateau Rosa Cable Car (CLOSED Dec 18)', hours: '09:00–16:10' },
-      l_goillet:        { from: 'lago_goillet',   to: 'colle_cime_bianche', label: 'Goillet Chair (OPEN)', hours: '09:15–15:50' },
-      l_cielo:          { from: 'cervinia',       to: 'cielo_alto',         label: 'Cielo Alto Chair',     hours: '08:30–16:15' },
-      // Valtournenche
-      l_motta_bec:      { from: 'salette',        to: 'bec_carre',          label: 'Motta + Bec Carré (OPEN)', hours: '08:50–15:45' },
-      l_gransometta:    { from: 'bec_carre',      to: 'colle_cime_bianche', label: 'Gran Sometta Return (OPEN)', hours: '09:30–15:50' },
+      // Breuil-Cervinia
+      l_cretaz:         { from: 'cretaz_base',      to: 'plan_torrette',      label: 'Cretaz 6-pack',        hours: '09:00–16:00' },
+      l_pancheron:      { from: 'plan_torrette',    to: 'pancheron',          label: 'Pancheron 6-pack',     hours: '09:00–15:50' },
+      l_plan_maison:    { from: 'plan_maison_base', to: 'plan_maison',        label: 'Breuil–Plan Maison Cable Car', hours: '08:30–16:50' },
+      l_pm_chair:       { from: 'plan_maison',      to: 'plan_maison_top',    label: 'Plan Maison Chair',    hours: '09:10–15:50' },
+      l_fornet:         { from: 'plan_maison_top',  to: 'fornet',             label: 'Fornet Chair',         hours: '09:15–16:00' },
+      l_bontadini:      { from: 'fornet',           to: 'bontadini',          label: 'Bontadini Chair',      hours: '09:20–16:00' },
+      l_cime:           { from: 'plan_maison',      to: 'cime_bianche',       label: 'Cime Bianche Gondola', hours: '09:00–16:20' },
+      l_plateau:        { from: 'cime_bianche',     to: 'plateau_rosa',       label: 'Plateau Rosa Cable Car (CLOSED Dec 18)', hours: '09:00–16:10' },
+      l_goillet:        { from: 'lago_goillet',     to: 'colle_cime_bianche', label: 'Goillet Chair (OPEN)', hours: '09:15–15:50' },
+      l_cielo:          { from: 'cielo_alto_base',  to: 'cielo_alto',         label: 'Cielo Alto Chair',     hours: '08:30–16:15' },
+      // Valtournenche (Separate Motta & Bec Carré lifts)
+      l_motta:          { from: 'salette',          to: 'motta_top',          label: 'Motta Chair (OPEN)',   hours: '08:50–16:10' },
+      l_bec_carre:      { from: 'motta_top',        to: 'bec_carre',          label: 'Bec Carré Chair (OPEN)', hours: '09:05–15:45' },
+      l_gransometta:    { from: 'bec_carre',        to: 'colle_cime_bianche', label: 'Gran Sometta Chair (OPEN)', hours: '09:30–15:50' },
       // Zermatt
-      l_furggsattel:    { from: 'trockener_steg', to: 'furggsattel',        label: 'Furggsattel 6-pack (CLOSED Dec 18)', hours: '09:00–15:20' },
-      l_glacier_ride:   { from: 'trockener_steg', to: 'klein_matterhorn',   label: 'Glacier Ride I',       hours: '09:00–15:30' },
-      l_ts_furi_down:   { from: 'trockener_steg', to: 'furi',               label: 'Furi–TS Cable Car (Download)', hours: '08:50–16:15', curveOffset: -18 },
-      l_furi_ts_up:     { from: 'furi',           to: 'trockener_steg',     label: 'Furi–TS Cable Car (Up)',       hours: '08:50–16:15', curveOffset: 18 },
-      l_mex_furgg_ts:   { from: 'furgg',          to: 'trockener_steg',     label: 'Matterhorn Exp (Furgg→TS)', hours: '08:50–16:15' },
-      l_mex_furi_furgg: { from: 'furi',           to: 'furgg',              label: 'Matterhorn Exp (Furi→Furgg)', hours: '08:40–16:15' },
-      l_riffel_up:      { from: 'furi',           to: 'riffelberg',         label: 'Riffelberg Exp (Up)',  hours: '08:40–15:45' },
-      l_riffel_down:    { from: 'riffelberg',     to: 'furi',               label: 'Riffelberg Exp (Download)', hours: '08:40–15:45', curveOffset: -22 },
-      l_gifthittli:     { from: 'riffelberg',     to: 'gornergrat',         label: 'Gifthittli Chair',     hours: '08:50–15:40' }
+      l_furggsattel:    { from: 'trockener_steg',   to: 'furggsattel',        label: 'Furggsattel 6-pack (CLOSED Dec 18)', hours: '09:00–15:20' },
+      l_glacier_ride:   { from: 'trockener_steg',   to: 'klein_matterhorn',   label: 'Glacier Ride I',       hours: '09:00–15:30' },
+      l_ts_furi_down:   { from: 'trockener_steg',   to: 'furi',               label: 'Furi–TS Cable Car (Download)', hours: '08:50–16:15', curveOffset: -18 },
+      l_furi_ts_up:     { from: 'furi',             to: 'trockener_steg',     label: 'Furi–TS Cable Car (Up)',       hours: '08:50–16:15', curveOffset: 18 },
+      l_mex_furgg_ts:   { from: 'furgg',            to: 'trockener_steg',     label: 'Matterhorn Exp (Furgg→TS)', hours: '08:50–16:15' },
+      l_mex_furi_furgg: { from: 'furi',             to: 'furgg',              label: 'Matterhorn Exp (Furi→Furgg)', hours: '08:40–16:15' },
+      l_riffel_up:      { from: 'furi',             to: 'riffelberg',         label: 'Riffelberg Exp (Up)',  hours: '08:40–15:45' },
+      l_riffel_down:    { from: 'riffelberg',       to: 'furi',               label: 'Riffelberg Exp (Download)', hours: '08:40–15:45', curveOffset: -22 },
+      l_gifthittli:     { from: 'riffelberg',       to: 'gornergrat',         label: 'Gifthittli Chair',     hours: '08:50–15:40' }
     };
 
     // =========================================================================
@@ -286,21 +295,23 @@
     // =========================================================================
     const PISTES = {
       // Breuil-Cervinia
-      p_cretaz_2:       { from: 'plan_torrette',      to: 'cervinia',           cx: 175, cy: 572, label: '#2 / #3.00',  lx: 162, ly: 568, diff: 'red',   title: 'Cretaz #2 & #3.00 (Plan Torrette → Cervinia)', note: 'OPEN Dec 18. Wide, steady run straight from Plan Torrette into Breuil-Cervinia village — ideal warm-up and clean ride home.' },
-      p_pm_to_pt_4:     { from: 'plan_maison',        to: 'plan_torrette',      cx: 266, cy: 486, label: '#4 Link',     lx: 268, ly: 482, diff: 'blue',  title: 'Piste #4 (Plan Maison → Plan Torrette)', note: 'OPEN Dec 18. Direct downhill connection from Plan Maison into the Pancheron chair base (Plan Torrette) — no need to go back to town!' },
-      p_pancheron_24:   { from: 'pancheron',          to: 'plan_torrette',      cx: 102, cy: 458, label: '#24 / #26 / #29', lx: 94, ly: 458, diff: 'red', title: 'Pancheron #24, #26 Rocce Nere & #29', note: 'OPEN Dec 18. Best sustained pitch in Cervinia — wide, playful carving right back into Plan Torrette to lap Pancheron or drop #2 to town.' },
-      p_bontadini_6:    { from: 'bontadini',          to: 'fornet',             cx: 245, cy: 368, label: '#6 / #46',    lx: 236, ly: 368, diff: 'red',   title: 'Bontadini #6 & #46 (Bontadini → Fornet)', note: 'OPEN Dec 18. Wide-open 3,332 m highway reds with silky consistent gradient — lap Bontadini or link straight into #6.0.' },
-      p_fornet_60:      { from: 'fornet',             to: 'plan_maison',        cx: 274, cy: 456, label: '#6.0 / #47',  lx: 270, ly: 450, diff: 'red',   title: 'Fornet #6.0 & #47 (Fornet → Plan Maison)', note: 'OPEN Dec 18. Broad highway red back into Plan Maison hub. From Plan Maison, lap up, cross #4 to Pancheron, or take #5 home.' },
-      p_pm_home_5:      { from: 'plan_maison',        to: 'cervinia',           cx: 344, cy: 565, label: '#5 Home',     lx: 346, ly: 564, diff: 'red',   title: 'Piste #5 (Plan Maison → Cervinia)', note: 'OPEN Dec 18. Direct wide run home from Plan Maison. Keep speed across the final 200 m flat apron in fresh snow.' },
-      p_plateau_6a:     { from: 'plateau_rosa',       to: 'bontadini',          cx: 375, cy: 332, label: '#6a Return',  lx: 375, ly: 332, diff: 'red',   title: 'Piste #6a (Plateau Rosa → Bontadini)', note: 'Marked open, though Plateau Rosa cable car & Zermatt link are CLOSED Dec 18.' },
-      p_cime_goillet_70:{ from: 'cime_bianche',       to: 'lago_goillet',       cx: 558, cy: 465, label: '#7.0',        lx: 560, ly: 464, diff: 'red',   title: 'Lower Ventina #7.0 (Cime Bianche → Lago Goillet · OPEN Dec 18)', note: 'OPEN Dec 18! Open lower Ventina drop straight to the Goillet chair base to cross into Valtournenche.' },
-      p_goillet_home_700:{from: 'lago_goillet',       to: 'cervinia',           cx: 455, cy: 552, label: '#7.00 Home',  lx: 458, ly: 548, diff: 'red',   title: 'Lower Ventina #7.00 (Lago Goillet → Cervinia · OPEN Dec 18)', note: 'OPEN Dec 18! Long scenic red descending from Lago Goillet back to Breuil-Cervinia town.' },
-      p_cielo_21:       { from: 'cielo_alto',         to: 'cervinia',           cx: 365, cy: 632, label: '#21 / #16 (Trees)', lx: 365, ly: 636, diff: 'black', title: 'Cielo Alto #21 & #16/#16bis (Tree Line · OPEN Dec 18)', note: 'OPEN Dec 18! Cervinia\'s only tree-lined runs — steeper pitch and great contrast in snow/flat light, though narrower.' },
+      p_cretaz_2:       { from: 'plan_torrette',      to: 'cretaz_base',        cx: 168, cy: 568, label: '#2 / #3.00',  lx: 158, ly: 564, diff: 'red',   title: 'Cretaz #2 & #3.00 (Plan Torrette → Cretaz Base)', note: 'OPEN Dec 18. Wide, steady run straight from Plan Torrette directly to Cretaz Base (your locker & rental).' },
+      p_pm_to_pt_4:     { from: 'plan_maison',        to: 'plan_torrette',      cx: 266, cy: 488, label: '#4 Link',     lx: 266, ly: 488, diff: 'blue',  title: 'Piste #4 (Plan Maison → Plan Torrette)', note: 'OPEN Dec 18. Direct downhill connection from Plan Maison into Plan Torrette (Pancheron base & #2 to Cretaz Base).' },
+      p_pancheron_pm:   { from: 'pancheron',          to: 'plan_maison',        cx: 215, cy: 438, label: '#5a / #6',    lx: 204, ly: 422, diff: 'red',   title: 'Piste #5a / #6 Link (Pancheron Top → Plan Maison)', note: 'OPEN Dec 18! Smooth on-snow link from Pancheron Top straight into Plan Maison — lets you start from Cretaz Base (locker/rental) and reach Cime Bianche / Valtournenche with zero walking!' },
+      p_pancheron_24:   { from: 'pancheron',          to: 'plan_torrette',      cx: 102, cy: 458, label: '#24 / #26 / #29', lx: 94, ly: 458, diff: 'red', title: 'Pancheron #24, #26 Rocce Nere & #29', note: 'OPEN Dec 18. Best sustained pitch in Cervinia — wide, playful carving right back into Plan Torrette to lap Pancheron or drop #2 to Cretaz Base.' },
+      p_bontadini_6:    { from: 'bontadini',          to: 'fornet',             cx: 245, cy: 362, label: '#6 / #46',    lx: 224, ly: 358, diff: 'red',   title: 'Bontadini #6 & #46 (Bontadini Top → Fornet Top)', note: 'OPEN Dec 18. Wide-open 3,332 m highway reds with silky consistent gradient — lap Bontadini or link straight into #6.0.' },
+      p_fornet_60:      { from: 'fornet',             to: 'plan_maison',        cx: 376, cy: 432, label: '#6.0 / #47',  lx: 392, ly: 426, diff: 'red',   title: 'Fornet #6.0 & #47 (Fornet Top → Plan Maison)', note: 'OPEN Dec 18. Broad highway red back into Plan Maison. From Plan Maison, lap up, cross #4 to Plan Torrette/Cretaz Base, or take #5 to Plan Maison Gondola Base.' },
+      p_pm_home_5:      { from: 'plan_maison',        to: 'plan_maison_base',   cx: 326, cy: 562, label: '#5 Home',     lx: 312, ly: 562, diff: 'red',   title: 'Piste #5 (Plan Maison → Plan Maison Gondola Base)', note: 'OPEN Dec 18. Direct wide run home from Plan Maison to the Plan Maison Gondola Base (Bardoney). Keep speed across the final 200 m flat apron.' },
+      p_plateau_6a:     { from: 'plateau_rosa',       to: 'bontadini',          cx: 375, cy: 332, label: '#6a Return',  lx: 375, ly: 332, diff: 'red',   title: 'Piste #6a (Plateau Rosa → Bontadini Top)', note: 'Marked open, though Plateau Rosa cable car & Zermatt link are CLOSED Dec 18.' },
+      p_cime_goillet_70:{ from: 'cime_bianche',       to: 'lago_goillet',       cx: 558, cy: 465, label: '#7.0',        lx: 560, ly: 464, diff: 'red',   title: 'Lower Ventina #7.0 (Cime Bianche → Lago Goillet · OPEN Dec 18)', note: 'OPEN Dec 18! Open lower Ventina drop straight to Lago Goillet to board Goillet Chair into Valtournenche.' },
+      p_goillet_home_700:{from: 'lago_goillet',       to: 'plan_maison_base',   cx: 455, cy: 548, label: '#7.00 Ventina', lx: 434, ly: 544, diff: 'red', title: 'Lower Ventina #7.00 (Lago Goillet → Plan Maison Gondola Base · OPEN Dec 18)', note: 'OPEN Dec 18! Long scenic red descending from Lago Goillet straight to the Plan Maison Gondola Base (Bardoney) — ~5 min walk back to Cretaz Base.' },
+      p_cielo_21:       { from: 'cielo_alto',         to: 'cielo_alto_base',    cx: 434, cy: 610, label: '#21 / #16',   lx: 422, ly: 608, diff: 'black', title: 'Cielo Alto #21 & #16/#16bis (Cielo Alto Top → Base · OPEN Dec 18)', note: 'OPEN Dec 18 until 16:15! Cervinia\'s only tree-lined runs — steeper pitch and great contrast in snow/flat light, looping back to Cielo Alto Base.' },
 
       // Valtournenche (East of Colle Cime Bianche)
-      p_valt_10_11:     { from: 'colle_cime_bianche', to: 'bec_carre',          cx: 765, cy: 396, label: '#10 / #11',   lx: 765, ly: 394, diff: 'red',   title: 'Valtournenche #10 Du Col & #11 Gran Sometta (OPEN Dec 18)', note: 'OPEN Dec 18! Wide rolling cruisers dropping east off Colle Cime Bianche into Valtournenche (also #14 Tunnel open).' },
-      p_valt_12_15:     { from: 'bec_carre',          to: 'salette',            cx: 868, cy: 500, label: '#12 / #15',   lx: 874, ly: 502, diff: 'red',   title: 'Bec Carré → Salette (#12 Gran Lago / #15 E. Noussan · OPEN Dec 18)', note: 'OPEN Dec 18 (14/14 Valtournenche slopes open)! Wide reds down to Salette/Motta (also #4/#5/#6/#8bis open). Turn around at Salette to avoid the flat valley bottom!' },
-      p_sometta_ret_36: { from: 'colle_cime_bianche', to: 'lago_goillet',       cx: 642, cy: 472, label: '#36 / #37',   lx: 642, ly: 474, diff: 'red',   title: 'Gran Sometta Return (#36/#37/#38 → Lago Goillet · OPEN Dec 18)', note: 'OPEN Dec 18! Wide sweeping reds returning west from Colle Cime Bianche back into Lago Goillet → #7.00 into Cervinia!' },
+      p_valt_10_11:     { from: 'colle_cime_bianche', to: 'bec_carre',          cx: 768, cy: 394, label: '#10 / #11',   lx: 768, ly: 394, diff: 'red',   title: 'Valtournenche #10 Du Col & #11 Gran Sometta (OPEN Dec 18)', note: 'OPEN Dec 18! Wide rolling cruisers dropping east off Colle Cime Bianche to Bec Carré Top (also #14 Tunnel open).' },
+      p_valt_12_15:     { from: 'bec_carre',          to: 'motta_top',          cx: 882, cy: 482, label: '#12 / #15',   lx: 904, ly: 484, diff: 'red',   title: 'Bec Carré → Alpe Motta (#12 Gran Lago / #15 E. Noussan · OPEN Dec 18)', note: 'OPEN Dec 18! Wide upper Valtournenche reds down to Alpe Motta (Bec Carré base) — lap Bec Carré Chair directly or continue to Salette Top.' },
+      p_motta_salette:  { from: 'motta_top',          to: 'salette',            cx: 846, cy: 544, label: '#4 / #8bis',  lx: 874, ly: 544, diff: 'red',   title: 'Alpe Motta → Salette Top (#4 Motta / #5 / #6 / #8bis · OPEN Dec 18)', note: 'OPEN Dec 18! Fun lower Valtournenche runs with better storm contrast down to Salette Gondola Top. Turn around here to skip the flat valley bottom!' },
+      p_sometta_ret_36: { from: 'colle_cime_bianche', to: 'lago_goillet',       cx: 642, cy: 472, label: '#36 / #37',   lx: 642, ly: 474, diff: 'red',   title: 'Gran Sometta Return (#36/#37/#38 → Lago Goillet · OPEN Dec 18)', note: 'OPEN Dec 18! Wide sweeping reds returning west from Colle Cime Bianche into Lago Goillet → #7.00 to Plan Maison Gondola Base!' },
 
       // Zermatt (North of Border Ridge)
       p_glacier_cross:  { from: 'plateau_rosa',       to: 'trockener_steg',     cx: 454, cy: 222, label: '#85.1/#80/#73', lx: 462, ly: 222, diff: 'warn',  title: 'Theodul Glacier Crossing (Border Link CLOSED Dec 18)', note: 'Border link to Zermatt is CLOSED Dec 18 (11:45 CET) — Plateau Rosa cable car and Glacier Ride II are closed today.' },
@@ -316,9 +327,9 @@
       { id: 't_border_closed', x: 356, y: 274, kind: 'closed', label: 'ZERMATT LINK CLOSED', title: 'Zermatt Border Link & Plateau Rosa Closed (Dec 18 · 11:45 CET)', note: 'Plateau Rosa cable car, Matterhorn Glacier Ride II, Furggsattel, and Zermatt↔Cervinia link (ski & foot) are CLOSED today. Valtournenche & Breuil-Cervinia are OPEN!' },
       { id: 't_glacier', x: 528, y: 196, kind: 'warn',   label: 'FLAT GLACIER',     title: 'Theodul Glacier Flat Stretch (#85.1/#80/#73)', note: 'Only unavoidable flat when crossing to Zermatt. Fresh wax + stay straight in fall line; skip all glacier T-bars.' },
       { id: 't_ventina', x: 518, y: 362, kind: 'closed', label: '#7 UPPER CLOSED',  title: 'Upper Ventina (#7) Closed (Verified Dec 18)', note: 'Upper #7 (Plateau Rosa → Cime Bianche Laghi) remains closed Dec 18; lower #7.0 and #7.00 are OPEN.' },
-      { id: 't_pm_flat', x: 405, y: 518, kind: 'warn',   label: 'PM APRON FLAT',    title: 'Plan Maison Apron & Final #5 Run-In', note: 'Flat around magic carpets and bottom 200 m of #5 into town. Carry speed or drop #4 → Plan Torrette → #2 instead!' },
-      { id: 't_reine',   x: 882, y: 582, kind: 'warn',   label: 'SKIP VALLEY FLAT', title: 'Bottom of #1 Reine Blanche Bassa (Below Salette)', note: 'Long flat cat-track run-out to Valtournenche town (especially slow in fresh snow). Turn around at Salette/Motta and lap Bec Carré!' },
-      { id: 't_zermatt', x: 910, y: 106, kind: 'warn',   label: 'CAT TRACKS',       title: 'Sunnegga / Patrullarve Cat Tracks', note: 'Linking to Sunnegga/Rothorn via Patrullarve involves narrow flat cat tracks and risks the 14:50 return cutoff.' }
+      { id: 't_pm_flat', x: 468, y: 514, kind: 'warn',   label: 'PM APRON FLAT',    title: 'Plan Maison Apron & Final #5 Run-In', note: 'Flat around magic carpets and bottom 200 m of #5 into Plan Maison Gondola Base. Carry speed or drop #4 → Plan Torrette → #2 to Cretaz Base!' },
+      { id: 't_reine',   x: 910, y: 594, kind: 'warn',   label: 'SKIP VALLEY FLAT', title: 'Bottom of #1 Reine Blanche Bassa (Below Salette Top)', note: 'Long flat cat-track run-out to Valtournenche Village (especially slow in fresh snow). Turn around at Salette Top and ride Motta Chair back up!' },
+      { id: 't_zermatt', x: 910, y: 106, kind: 'warn',   label: 'CAT TRACKS',       title: 'Sunnegga Cat Tracks', note: 'Linking to Sunnegga via Patrullarve involves narrow flat cat tracks and risks the 14:50 return cutoff.' }
     ];
 
     // =========================================================================
@@ -326,17 +337,17 @@
     // =========================================================================
     const REGIONS = [
       { id: 'full',            short: 'All 5 Regions',             country: 'IT + CH',               dot: '#94a3b8', elev: '1,524–3,883 m', desc: 'Full cross-border domain: 2 Italian valleys (Breuil-Cervinia + Valtournenche) south of the border ridge, and 3 Swiss Zermatt sectors north of the ridge.' },
-      { id: 'cervinia',        short: '🇮🇹 Breuil-Cervinia Bowl',   country: 'Italy · South Basin',   dot: '#10b981', elev: '2,050–3,480 m', desc: 'Main Italian bowl connected via Plan Maison (2,555 m) and Plan Torrette (2,471 m, linked by piste #4). Best wide carving: Pancheron + Bontadini/Fornet.' },
-      { id: 'valtournenche',   short: '🇮🇹 Valtournenche Valley',   country: 'Italy · East Valley',   dot: '#8b5cf6', elev: '1,524–3,090 m', desc: 'Separate valley east of Colle Cime Bianche ridge (3,090 m). Enter via Cime Bianche → #7.0 → Goillet chair; return via Gran Sometta (closes 15:50) → #36/#37 → Lago Goillet.' },
-      { id: 'zermatt_glacier', short: '🇨🇭 Zermatt Glacier / Furgg',country: 'Switzerland · NW Basin',dot: '#0ea5e9', elev: '1,867–3,883 m', desc: 'North of Plateau Rosa: Theodul Glacier (#85/#80/#73) → Trockener Steg → Furggsattel (#72) & #63–#65 to Furgg/Furi. Last return link: 14:50.' },
-      { id: 'gornergrat',      short: '🇨🇭 Zermatt Gornergrat',     country: 'Switzerland · Central', dot: '#06b6d4', elev: '2,582–3,089 m', desc: 'Across Gorner Gorge from Furi — ride Furi–Riffelberg Express gondola both ways and lap Gifthittli 6-pack (#38/#39) with zero cat tracks.' },
-      { id: 'sunnegga',        short: '🇨🇭 Sunnegga / Rothorn',     country: 'Switzerland · NE (Skip)',dot:'#f59e0b', elev: '2,288–3,103 m', desc: 'Separate NE valley across Findelbach. Skip on a Cervinia day trip to avoid Patrullarve cat tracks and protect your 14:50 return window.' }
+      { id: 'cervinia',        short: '🇮🇹 Breuil-Cervinia Bowl',   country: 'Italy · South Basin',   dot: '#10b981', elev: '2,009–3,480 m', desc: 'Main Italian bowl with 3 separate village bases: Cretaz Base (2,009 m, locker/rental), Plan Maison Gondola Base (2,025 m), and Cielo Alto Base (2,080 m).' },
+      { id: 'valtournenche',   short: '🇮🇹 Valtournenche Valley',   country: 'Italy · East Valley',   dot: '#8b5cf6', elev: '1,524–3,090 m', desc: 'Separate valley east of Colle Cime Bianche ridge (3,090 m): Bec Carré Top (2,900 m), Alpe Motta (2,430 m), Salette Top (2,245 m). Return via Gran Sometta (closes 15:50).' },
+      { id: 'zermatt_glacier', short: '🇨🇭 Zermatt Glacier & Furgg',country: 'Switzerland · NW Basin',dot: '#0ea5e9', elev: '1,867–3,883 m', desc: 'North of Plateau Rosa: Theodul Glacier (#85.1/#80/#73) → Trockener Steg → Furggsattel (#72/#71) & Furgg/Furi. Last return link: 14:50.' },
+      { id: 'gornergrat',      short: '🇨🇭 Zermatt Gornergrat',     country: 'Switzerland · Central', dot: '#06b6d4', elev: '2,582–2,930 m', desc: 'Across Gorner Gorge from Furi — ride Furi–Riffelberg Express gondola both ways and lap Gifthittli Chair (#35/#36) with zero cat tracks.' },
+      { id: 'sunnegga',        short: '🇨🇭 Sunnegga (Skip)',        country: 'Switzerland · NE (Skip)',dot:'#f59e0b', elev: '2,288 m',       desc: 'Separate NE valley across Findelbach. Skip on a Cervinia day trip to avoid Patrullarve cat tracks and protect your 14:50 return window.' }
     ];
 
     const FOCUS_BOXES = {
       full:            '0 0 1040 690',
-      cervinia:        '10 285 620 395',
-      valtournenche:   '510 300 520 380',
+      cervinia:        '10 285 620 400',
+      valtournenche:   '510 300 520 385',
       zermatt:         '10 10 835 315',
       zermatt_glacier: '10 10 570 325',
       gornergrat:      '455 10 435 285',
@@ -344,7 +355,7 @@
     };
 
     // =========================================================================
-    // 4-DAY ITINERARY (EVERY STAGE IS STRICTLY CONNECTED: startNode -> ... -> endNode)
+    // 4-DAY ITINERARY (EVERY STAGE STRICTLY CONNECTED · ZERO COMBINED LOCATIONS)
     // =========================================================================
     const DAYS = [
       {
@@ -356,38 +367,38 @@
         options: [
           {
             id: 'tue_a',
-            name: 'Ease-In Cervinia (Recommended)',
+            name: 'Ease-In Cervinia (From Cretaz Base)',
             focus: 'cervinia',
             badgeText: '100% Connected · Gear Dial-In',
             badgeClass: 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30',
-            subtitle: 'Continuous loop: Cretaz warm-up → Bontadini/Fornet highways → piste #4 across to Pancheron → #2 home.',
-            cutoff: 'No border crossing · Last lifts: Pancheron 15:50, Fornet/Bontadini 16:00, Plan Maison 16:50',
+            subtitle: 'Start & finish at Cretaz Base (Locker/Rental): Cretaz warm-up → Pancheron → #5a/#6 to Plan Maison → Bontadini/Fornet → #4 → Pancheron → #2 home.',
+            cutoff: 'No border crossing · Last lifts: Pancheron & Plan Maison Chair 15:50 · Cretaz, Fornet & Bontadini 16:00',
             watchouts: [
-              'Notice the mid-mountain connection: ski #4 directly from Plan Maison into Plan Torrette to catch Pancheron without dropping to town.',
-              'Test rental boot fit & binding angles on Step 1 (Cretaz #2) while you are 5 minutes from town shops.',
-              'Finishing via Plan Torrette → #2 avoids the flatter bottom apron of #5 in warm afternoon snow.'
+              'Start and finish right at Cretaz Base (your locker & rental) — link to Plan Maison on snow via Pancheron → #5a/#6.',
+              'Test rental boot fit & binding angles on Step 1 (Cretaz #2) while you are steps from Cretaz Base shops.',
+              'Finishing via #4 → Plan Torrette → #2 drops you straight back at Cretaz Base and avoids the flat bottom apron of #5.'
             ],
             stages: [
               {
-                id: 's1', time: '09:00–10:45', title: 'Warm-Up & Rental Dial-In',
-                startNode: 'cervinia', endNode: 'cervinia',
-                lifts: ['l_cretaz'], pistes: ['p_cretaz_2'], nodes: ['cervinia','plan_torrette'],
-                chain: ['Breuil-Cervinia', '🚡 Cretaz', 'Plan Torrette', '⛷ #2 / #3.00 (lap 2–3x)', 'Breuil-Cervinia'],
-                desc: 'Start at Cretaz chair in town and take 2–3 wide, steady warm-up laps down #2/#3.00 back to Breuil-Cervinia to verify boots and bindings.'
+                id: 's1', time: '09:00–10:45', title: 'Warm-Up & Rental Dial-In at Cretaz Base',
+                startNode: 'cretaz_base', endNode: 'cretaz_base',
+                lifts: ['l_cretaz'], pistes: ['p_cretaz_2'], nodes: ['cretaz_base','plan_torrette'],
+                chain: ['Cretaz Base', '🚡 Cretaz 6-pack', 'Plan Torrette', '⛷ #2 / #3.00 (lap 2–3x)', 'Cretaz Base'],
+                desc: 'Start at Cretaz Base (locker/rental) and take 2–3 wide, steady warm-up laps down #2/#3.00 back to Cretaz Base to dial in boots and bindings.'
               },
               {
-                id: 's2', time: '10:45–13:15', title: 'High-Altitude Wide Highway Laps',
-                startNode: 'cervinia', endNode: 'plan_maison',
-                lifts: ['l_plan_maison','l_fornet','l_bontadini'], pistes: ['p_bontadini_6','p_fornet_60'], nodes: ['cervinia','plan_maison','fornet','bontadini'],
-                chain: ['Breuil-Cervinia', '🚡 Plan Maison → Fornet → Bontadini', 'Bontadini (3,332 m)', '⛷ #6/#46 → #6.0/#47 (lap)', 'Plan Maison'],
-                desc: 'From town, ride Breuil–Plan Maison → Fornet → Bontadini. Lap wide highway reds #6/#46 and #6.0/#47, ending at Plan Maison for lunch.'
+                id: 's2', time: '10:45–13:15', title: 'Pancheron Link → Bontadini & Fornet Highways',
+                startNode: 'cretaz_base', endNode: 'plan_maison',
+                lifts: ['l_cretaz','l_pancheron','l_pm_chair','l_fornet','l_bontadini'], pistes: ['p_pancheron_pm','p_bontadini_6','p_fornet_60'], nodes: ['cretaz_base','plan_torrette','pancheron','plan_maison','plan_maison_top','fornet','bontadini'],
+                chain: ['Cretaz Base', '🚡 Cretaz → Pancheron', '⛷ #5a/#6', 'Plan Maison', '🚡 Plan Maison Chair → Fornet → Bontadini', '⛷ #6/#46 → #6.0/#47', 'Plan Maison'],
+                desc: 'Ride Cretaz → Pancheron and ski #5a/#6 straight into Plan Maison. Climb Plan Maison Chair → Fornet → Bontadini and lap wide highway reds #6/#46 & #6.0/#47.'
               },
               {
-                id: 's3', time: '13:15–15:45', title: 'Link #4 → Pancheron Carving → Home',
-                startNode: 'plan_maison', endNode: 'cervinia',
-                lifts: ['l_pancheron'], pistes: ['p_pm_to_pt_4','p_pancheron_24','p_cretaz_2'], nodes: ['plan_maison','plan_torrette','pancheron','cervinia'],
-                chain: ['Plan Maison', '⛷ #4 Link', 'Plan Torrette', '🚡 Pancheron', 'Pancheron Top', '⛷ #24/#26/#29 (lap)', 'Plan Torrette', '⛷ #2 / #3.00', 'Breuil-Cervinia'],
-                desc: 'From Plan Maison, ski #4 straight into Plan Torrette, ride Pancheron 6-pack for Cervinia\'s best carving laps (#24/#26/#29), then ride #2 home to town.'
+                id: 's3', time: '13:15–16:00', title: 'Link #4 → Pancheron Carving to Last Lift → Cretaz Base',
+                startNode: 'plan_maison', endNode: 'cretaz_base',
+                lifts: ['l_pancheron'], pistes: ['p_pm_to_pt_4','p_pancheron_24','p_cretaz_2'], nodes: ['plan_maison','plan_torrette','pancheron','cretaz_base'],
+                chain: ['Plan Maison', '⛷ #4 Link', 'Plan Torrette', '🚡 Pancheron (last 15:50)', 'Pancheron Top', '⛷ #24/#26/#29 (lap)', 'Plan Torrette', '⛷ #2 / #3.00', 'Cretaz Base'],
+                desc: 'From Plan Maison, ski #4 into Plan Torrette, lap Pancheron 6-pack (#24/#26/#29) until 15:50 last lift, then ride #2/#3.00 right back to Cretaz Base.'
               }
             ]
           },
@@ -397,34 +408,34 @@
             focus: 'full',
             badgeText: 'Ikon Bonus · Watch 14:50!',
             badgeClass: 'bg-sky-500/15 text-sky-400 border border-sky-500/30',
-            subtitle: 'Quick Cretaz check → ride straight up to Plateau Rosa → Furggsattel 6-pack laps → continuous glide home.',
+            subtitle: 'Start at Cretaz Base → Pancheron → #5a/#6 to Plan Maison → Plateau Rosa → Furggsattel laps → glide home to Plan Maison Gondola Base.',
             cutoff: 'HARD CUTOFF: Leave Trockener Steg on Glacier Ride I by 14:15 (Official Zermatt→Cervinia last link 14:50!)',
             watchouts: [
               'Only cross if rental boots/bindings feel 100% dialed after Step 1.',
-              'Carry fresh wax & point straight down #85/#80/#73 across Theodul Glacier to Trockener Steg.',
+              'Carry fresh wax & point straight down #85.1/#80/#73 across Theodul Glacier to Trockener Steg.',
               'Leave Trockener Steg by 14:15 — missing the 14:50 link means a 3+ hr taxi around the border.'
             ],
             stages: [
               {
-                id: 's1', time: '09:00–10:45', title: 'Cretaz Check → Up to Plan Maison',
-                startNode: 'cervinia', endNode: 'plan_maison',
-                lifts: ['l_cretaz','l_plan_maison'], pistes: ['p_cretaz_2'], nodes: ['cervinia','plan_torrette','plan_maison'],
-                chain: ['Breuil-Cervinia', '🚡 Cretaz', 'Plan Torrette', '⛷ #2 (1–2 laps)', 'Breuil-Cervinia', '🚡 Plan Maison', 'Plan Maison'],
-                desc: 'Do 1–2 fast gear-check laps on Cretaz #2 back to town, then ride Breuil–Plan Maison up to Plan Maison.'
+                id: 's1', time: '09:00–10:45', title: 'Cretaz Base → Pancheron Link to Plan Maison',
+                startNode: 'cretaz_base', endNode: 'plan_maison',
+                lifts: ['l_cretaz','l_pancheron'], pistes: ['p_cretaz_2','p_pancheron_pm'], nodes: ['cretaz_base','plan_torrette','pancheron','plan_maison'],
+                chain: ['Cretaz Base', '🚡 Cretaz ↔ ⛷ #2 (check)', 'Plan Torrette', '🚡 Pancheron', '⛷ #5a/#6', 'Plan Maison'],
+                desc: 'Do 1–2 fast gear-check laps on Cretaz #2 back to Cretaz Base, then ride Cretaz → Pancheron and ski #5a/#6 straight to Plan Maison.'
               },
               {
                 id: 's2', time: '10:45–14:15', title: 'Plateau Rosa → Furggsattel 6-Pack',
                 startNode: 'plan_maison', endNode: 'trockener_steg',
                 lifts: ['l_cime','l_plateau','l_furggsattel'], pistes: ['p_glacier_cross','p_furggsattel_72'], nodes: ['plan_maison','cime_bianche','plateau_rosa','trockener_steg','furggsattel'],
-                chain: ['Plan Maison', '🚡 Cime Bianche → Plateau Rosa', 'Plateau Rosa', '⛷ #85/#80/#73', 'Trockener Steg', '🚡 Furggsattel', '⛷ #72 (lap)', 'Trockener Steg'],
-                desc: 'Cross Plateau Rosa, keep speed down the glacier into Trockener Steg, and lap Furggsattel #72 — Zermatt\'s widest glacier carving run.'
+                chain: ['Plan Maison', '🚡 Cime Bianche → Plateau Rosa', 'Plateau Rosa', '⛷ #85.1/#80/#73', 'Trockener Steg', '🚡 Furggsattel', '⛷ #72/#71 (lap)', 'Trockener Steg'],
+                desc: 'Cross Plateau Rosa, keep speed down the glacier into Trockener Steg, and lap Furggsattel #72/#71.'
               },
               {
-                id: 's3', time: '14:15–15:45', title: 'Beat Cutoff + Top-to-Bottom Home',
-                startNode: 'trockener_steg', endNode: 'cervinia',
-                lifts: ['l_glacier_ride'], pistes: ['p_km_exit_85','p_plateau_6a','p_bontadini_6','p_fornet_60','p_pm_home_5'], nodes: ['trockener_steg','klein_matterhorn','plateau_rosa','bontadini','fornet','plan_maison','cervinia'],
-                chain: ['Trockener Steg', '🚡 Glacier Ride I', 'Klein Matterhorn', '⛷ #85 → #6a → #6 → #6.0 → #5', 'Breuil-Cervinia'],
-                desc: 'Board Glacier Ride I by 14:15, glide out to Plateau Rosa, and ride one continuous top-to-bottom descent (#6a→#6→#6.0→#5) back into Cervinia.'
+                id: 's3', time: '14:15–15:45', title: 'Beat Cutoff + Top-to-Bottom to Plan Maison Base',
+                startNode: 'trockener_steg', endNode: 'plan_maison_base',
+                lifts: ['l_glacier_ride'], pistes: ['p_km_exit_85','p_plateau_6a','p_bontadini_6','p_fornet_60','p_pm_home_5'], nodes: ['trockener_steg','klein_matterhorn','plateau_rosa','bontadini','fornet','plan_maison','plan_maison_base'],
+                chain: ['Trockener Steg', '🚡 Glacier Ride I', 'Klein Matterhorn', '⛷ #85.1 → #6a → #6 → #6.0 → #5', 'Plan Maison Gondola Base'],
+                desc: 'Board Glacier Ride I by 14:15, glide out to Plateau Rosa, and ride one continuous descent (#6a→#6→#6.0→#5) to Plan Maison Gondola Base (or cut via #4→#2 to Cretaz Base).'
               }
             ]
           }
@@ -443,41 +454,41 @@
             focus: 'zermatt',
             badgeText: 'Live Dec 17 · Wind Detour',
             badgeClass: 'bg-sky-500/15 text-sky-400 border border-sky-500/30',
-            subtitle: 'Updated for Furgg wind closure: Plateau Rosa → Furggsattel (#72/#71) → Furi–TS Cable Car → Riffelberg Exp → Gifthittli (#35/#36) → Cable Car return.',
+            subtitle: 'Start from Cretaz Base → Pancheron → #5a/#6 → Plateau Rosa → Furggsattel (#72/#71) → Furi–TS Cable Car → Riffelberg → Gifthittli (#35/#36).',
             cutoff: 'HARD CUTOFF: Download Riffelberg Exp by 13:40 → Furi–TS Cable Car → Glacier Ride I by 14:20 (Last link 14:50!)',
             watchouts: [
-              'Furgg & Matterhorn Express (Furi–Schwarzsee–Furgg–TS) + pistes #63/#64/#65/#66/#70/#51 are CLOSED for strong wind (Dec 17 12:45 CET).',
-              'Use the direct Furi–Trockener Steg Cable Car (OPEN) + Furi–Riffelberg Express (OPEN) BOTH ways to reach Gifthittli (#35/#36).',
-              'Zermatt ↔ Cervinia link is OPEN (last connection 14:50 from Zermatt) and all 16/16 Breuil-Cervinia lifts are OPEN.'
+              'Furgg & Matterhorn Express (Furi–Schwarzsee–Furgg–TS) + pistes #63/#64/#65/#66/#70/#51 were CLOSED for strong wind (Dec 17 12:45 CET).',
+              'Use the direct Furi–Trockener Steg Cable Car + Furi–Riffelberg Express BOTH ways to reach Gifthittli (#35/#36).',
+              'Zermatt ↔ Cervinia link last connection is 14:50 from Zermatt.'
             ],
             stages: [
               {
-                id: 's1', time: '08:30–10:00', title: 'Border Crossing to Trockener Steg (OPEN)',
-                startNode: 'cervinia', endNode: 'trockener_steg',
-                lifts: ['l_plan_maison','l_cime','l_plateau'], pistes: ['p_glacier_cross'], nodes: ['cervinia','plan_maison','cime_bianche','plateau_rosa','trockener_steg'],
-                chain: ['Breuil-Cervinia', '🚡 Plan Maison → Cime Bianche → Plateau Rosa', 'Plateau Rosa', '⛷ #85.1/#80/#73', 'Trockener Steg'],
-                desc: 'All 3 Italian lifts and Theodul Glacier pistes (#85.1/#80/#73) are OPEN. Point straight down the fall line into Trockener Steg.'
+                id: 's1', time: '09:00–10:15', title: 'Cretaz Base → Plateau Rosa → Trockener Steg',
+                startNode: 'cretaz_base', endNode: 'trockener_steg',
+                lifts: ['l_cretaz','l_pancheron','l_cime','l_plateau'], pistes: ['p_pancheron_pm','p_glacier_cross'], nodes: ['cretaz_base','plan_torrette','pancheron','plan_maison','cime_bianche','plateau_rosa','trockener_steg'],
+                chain: ['Cretaz Base', '🚡 Cretaz → Pancheron', '⛷ #5a/#6', 'Plan Maison', '🚡 Cime Bianche → Plateau Rosa', '⛷ #85.1/#80/#73', 'Trockener Steg'],
+                desc: 'Start at Cretaz Base (or walk to Plan Maison Gondola Base for the 08:30 cable car), climb to Plateau Rosa, and point straight across Theodul Glacier into Trockener Steg.'
               },
               {
-                id: 's2', time: '10:00–12:00', title: 'Furggsattel Wide Glacier Laps (#72 / #71)',
+                id: 's2', time: '10:15–12:00', title: 'Furggsattel Wide Glacier Laps (#72 / #71)',
                 startNode: 'trockener_steg', endNode: 'trockener_steg',
                 lifts: ['l_furggsattel'], pistes: ['p_furggsattel_72'], nodes: ['trockener_steg','furggsattel'],
-                chain: ['Trockener Steg', '🚡 Furggsattel 6-pack (OPEN)', 'Furggsattel', '⛷ #72 / #71 (lap)', 'Trockener Steg'],
-                desc: 'Skip wind-closed Furgg (#63–#65 closed) and lap Zermatt\'s widest open glacier runs — #72 Furggsattel & #71 Theodulgletscher — straight back to Trockener Steg.'
+                chain: ['Trockener Steg', '🚡 Furggsattel 6-pack', 'Furggsattel Top', '⛷ #72 / #71 (lap)', 'Trockener Steg'],
+                desc: 'Skip wind-closed Furgg (#63–#65 closed) and lap Zermatt\'s widest glacier runs — #72 Furggsattel & #71 Theodulgletscher — straight back to Trockener Steg.'
               },
               {
                 id: 's3', time: '12:00–13:40', title: 'Furi–TS Cable Car → Riffelberg → Gifthittli (#35/#36)',
                 startNode: 'trockener_steg', endNode: 'riffelberg',
                 lifts: ['l_ts_furi_down','l_riffel_up','l_gifthittli'], pistes: ['p_gorner_38'], nodes: ['trockener_steg','furi','riffelberg','gornergrat'],
                 chain: ['Trockener Steg', '🚡 Furi–TS Cable Car (Download)', 'Furi', '🚡 Riffelberg Exp', 'Riffelberg', '🚡 Gifthittli', '⛷ #35 / #36 (lap)', 'Riffelberg'],
-                desc: 'Bypass closed Furgg via the direct Furi–Trockener Steg Cable Car, hop Riffelberg Express, and lap open sunny runs #35 Gifthittli & #36 Gornergrat (also #29/#45 open).'
+                desc: 'Bypass closed Furgg via the direct Furi–Trockener Steg Cable Car, hop Riffelberg Express, and lap sunny runs #35 Gifthittli & #36 Gornergrat.'
               },
               {
-                id: 's4', time: '13:40–15:45', title: 'Direct Cable Car Return → Cervinia Descent',
-                startNode: 'riffelberg', endNode: 'cervinia',
-                lifts: ['l_riffel_down','l_furi_ts_up','l_glacier_ride'], pistes: ['p_km_exit_85','p_plateau_6a','p_bontadini_6','p_fornet_60','p_pm_home_5'], nodes: ['riffelberg','furi','trockener_steg','klein_matterhorn','plateau_rosa','bontadini','fornet','plan_maison','cervinia'],
-                chain: ['Riffelberg', '🚡 Download to Furi (by 13:40)', '🚡 Furi–TS Cable Car', '🚡 Glacier Ride I (by 14:20)', 'Klein Matterhorn', '⛷ #85.1 → #6a → #6 → #6.0 → #5', 'Breuil-Cervinia'],
-                desc: 'Download Riffelberg Express by 13:40, ride the direct Furi–TS Cable Car → Glacier Ride I (by 14:20; HARD cutoff 14:50), and cruise #6a→#6→#6.0→#5 home (all open).'
+                id: 's4', time: '13:40–15:45', title: 'Direct Cable Car Return → Plan Maison Base',
+                startNode: 'riffelberg', endNode: 'plan_maison_base',
+                lifts: ['l_riffel_down','l_furi_ts_up','l_glacier_ride'], pistes: ['p_km_exit_85','p_plateau_6a','p_bontadini_6','p_fornet_60','p_pm_home_5'], nodes: ['riffelberg','furi','trockener_steg','klein_matterhorn','plateau_rosa','bontadini','fornet','plan_maison','plan_maison_base'],
+                chain: ['Riffelberg', '🚡 Download to Furi (by 13:40)', '🚡 Furi–TS Cable Car', '🚡 Glacier Ride I (by 14:20)', 'Klein Matterhorn', '⛷ #85.1 → #6a → #6 → #6.0 → #5', 'Plan Maison Gondola Base'],
+                desc: 'Download Riffelberg Express by 13:40, ride Furi–TS Cable Car → Glacier Ride I (by 14:20; HARD cutoff 14:50), and cruise #6a→#6→#6.0→#5 to Plan Maison Gondola Base (or #4→#2 to Cretaz Base).'
               }
             ]
           },
@@ -487,33 +498,33 @@
             focus: 'zermatt_glacier',
             badgeText: 'All Open · Zero Transit',
             badgeClass: 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30',
-            subtitle: 'Skip the Furi/Gornergrat transfer and hammer open Furggsattel (#72/#71) laps with a late Cervinia Pancheron finisher.',
+            subtitle: 'Start & finish at Cretaz Base: Furggsattel (#72/#71) laps with a late Cervinia Pancheron finisher until 15:50.',
             cutoff: 'HARD CUTOFF: Board Glacier Ride I at Trockener Steg by 14:20 (Last link 14:50!)',
             watchouts: [
-              'Furgg (#63–#65) is wind-closed Dec 17 — stay high on open Furggsattel (#72/#71) for zero transit and widest snow.',
-              'All 16/16 Breuil-Cervinia lifts are open for a smooth #6a → #6 → #6.0 → #4 → Pancheron #24 finisher!'
+              'Stay high on Furggsattel (#72/#71) for zero transit and widest snow.',
+              'Finish via #4 → Plan Torrette → Pancheron #24 (last lift 15:50) → #2 straight back to Cretaz Base!'
             ],
             stages: [
               {
-                id: 's1', time: '08:45–10:15', title: 'Cross Plateau Rosa to Trockener Steg',
-                startNode: 'cervinia', endNode: 'trockener_steg',
-                lifts: ['l_plan_maison','l_cime','l_plateau'], pistes: ['p_glacier_cross'], nodes: ['cervinia','plan_maison','cime_bianche','plateau_rosa','trockener_steg'],
-                chain: ['Breuil-Cervinia', '🚡 Plan Maison → Cime Bianche → Plateau Rosa', 'Plateau Rosa', '⛷ #85.1/#80/#73', 'Trockener Steg'],
-                desc: 'Ride straight to Plateau Rosa and carry speed across the Theodul Glacier (#85.1/#80/#73, all open) into Trockener Steg.'
+                id: 's1', time: '09:00–10:15', title: 'Cretaz Base → Plateau Rosa → Trockener Steg',
+                startNode: 'cretaz_base', endNode: 'trockener_steg',
+                lifts: ['l_cretaz','l_pancheron','l_cime','l_plateau'], pistes: ['p_pancheron_pm','p_glacier_cross'], nodes: ['cretaz_base','plan_torrette','pancheron','plan_maison','cime_bianche','plateau_rosa','trockener_steg'],
+                chain: ['Cretaz Base', '🚡 Cretaz → Pancheron', '⛷ #5a/#6', 'Plan Maison', '🚡 Cime Bianche → Plateau Rosa', '⛷ #85.1/#80/#73', 'Trockener Steg'],
+                desc: 'Start at Cretaz Base, link via Pancheron → #5a/#6 → Plateau Rosa, and carry speed across the Theodul Glacier into Trockener Steg.'
               },
               {
                 id: 's2', time: '10:15–14:20', title: 'Non-Stop Furggsattel #72 / #71 Glacier Laps',
                 startNode: 'trockener_steg', endNode: 'trockener_steg',
                 lifts: ['l_furggsattel'], pistes: ['p_furggsattel_72'], nodes: ['trockener_steg','furggsattel'],
                 chain: ['Trockener Steg', '🚡 Furggsattel 6-pack ↔ ⛷ #72 / #71 (lap)', 'Trockener Steg'],
-                desc: 'Hammer wide glacier laps on Furggsattel #72 and #71 Theodulgletscher (both open; Furgg #63–#65 wind-closed Dec 17) right back to Trockener Steg.'
+                desc: 'Hammer wide glacier laps on Furggsattel #72 and #71 Theodulgletscher right back to Trockener Steg.'
               },
               {
-                id: 's3', time: '14:20–15:50', title: 'Glacier Return → #4 → Pancheron Finisher',
-                startNode: 'trockener_steg', endNode: 'cervinia',
-                lifts: ['l_glacier_ride','l_pancheron'], pistes: ['p_km_exit_85','p_plateau_6a','p_bontadini_6','p_fornet_60','p_pm_to_pt_4','p_pancheron_24','p_cretaz_2'], nodes: ['trockener_steg','klein_matterhorn','plateau_rosa','bontadini','fornet','plan_maison','plan_torrette','pancheron','cervinia'],
-                chain: ['Trockener Steg', '🚡 Glacier Ride I', '⛷ #85.1 → #6a → #6 → #6.0 → #4', 'Plan Torrette', '🚡 Pancheron → ⛷ #24 → #2', 'Breuil-Cervinia'],
-                desc: 'Cross back to Cervinia, link #4 from Plan Maison into Plan Torrette for a final Pancheron #24 lap (before 15:50), then drop #2 into town.'
+                id: 's3', time: '14:20–16:05', title: 'Glacier Return → #4 → Pancheron to Last Lift → Cretaz Base',
+                startNode: 'trockener_steg', endNode: 'cretaz_base',
+                lifts: ['l_glacier_ride','l_pancheron'], pistes: ['p_km_exit_85','p_plateau_6a','p_bontadini_6','p_fornet_60','p_pm_to_pt_4','p_pancheron_24','p_cretaz_2'], nodes: ['trockener_steg','klein_matterhorn','plateau_rosa','bontadini','fornet','plan_maison','plan_torrette','pancheron','cretaz_base'],
+                chain: ['Trockener Steg', '🚡 Glacier Ride I', '⛷ #85.1 → #6a → #6 → #6.0 → #4', 'Plan Torrette', '🚡 Pancheron (last 15:50) → ⛷ #24 → #2', 'Cretaz Base'],
+                desc: 'Cross back to Cervinia, link #4 from Plan Maison into Plan Torrette for a final Pancheron #24 lap before 15:50, then drop #2 right back to Cretaz Base.'
               }
             ]
           }
@@ -532,41 +543,41 @@
             focus: 'zermatt',
             badgeText: 'Live Dec 17 · Wind Detour',
             badgeClass: 'bg-sky-500/15 text-sky-400 border border-sky-500/30',
-            subtitle: 'Updated for today\'s wind closure: Plateau Rosa → Furggsattel (#72/#71) → Furi–TS Cable Car → Riffelberg Exp → Gifthittli (#35/#36) → Cable Car return.',
+            subtitle: 'Start from Cretaz Base → Pancheron → #5a/#6 → Plateau Rosa → Furggsattel (#72/#71) → Furi–TS Cable Car → Riffelberg → Gifthittli (#35/#36).',
             cutoff: 'HARD CUTOFF: Download Riffelberg Exp by 13:40 → Furi–TS Cable Car → Glacier Ride I by 14:20 (Last link 14:50!)',
             watchouts: [
-              'LIVE Dec 17 (12:45 CET): Matterhorn Express (Furi–Schwarzsee–Furgg–TS) and pistes #63/#64/#65/#66/#70/#51 are CLOSED due to strong wind.',
-              'The direct Furi–Trockener Steg Cable Car IS OPEN — ride it both ways between Trockener Steg and Furi to connect with Riffelberg Express & Gifthittli (#35/#36).',
-              'Leave extra buffer on the return: cable car + Riffelberg Express queues can bunch up before 14:20. Last Zermatt→Cervinia link is 14:50!'
+              'LIVE Dec 17 (12:45 CET): Matterhorn Express (Furi–Schwarzsee–Furgg–TS) and pistes #63/#64/#65/#66/#70/#51 were CLOSED due to strong wind.',
+              'The direct Furi–Trockener Steg Cable Car stayed OPEN — ride it both ways between Trockener Steg and Furi to connect with Riffelberg Express & Gifthittli (#35/#36).',
+              'Last Zermatt→Cervinia link is 14:50!'
             ],
             stages: [
               {
-                id: 's1', time: '08:30–10:00', title: 'Border Crossing to Trockener Steg (OPEN)',
-                startNode: 'cervinia', endNode: 'trockener_steg',
-                lifts: ['l_plan_maison','l_cime','l_plateau'], pistes: ['p_glacier_cross'], nodes: ['cervinia','plan_maison','cime_bianche','plateau_rosa','trockener_steg'],
-                chain: ['Breuil-Cervinia', '🚡 Plan Maison → Cime Bianche → Plateau Rosa', 'Plateau Rosa', '⛷ #85.1/#80/#73', 'Trockener Steg'],
-                desc: 'All Italian lifts and Theodul Glacier pistes (#85.1/#80/#73) are OPEN. Point straight down the fall line into Trockener Steg.'
+                id: 's1', time: '09:00–10:15', title: 'Cretaz Base → Plateau Rosa → Trockener Steg',
+                startNode: 'cretaz_base', endNode: 'trockener_steg',
+                lifts: ['l_cretaz','l_pancheron','l_cime','l_plateau'], pistes: ['p_pancheron_pm','p_glacier_cross'], nodes: ['cretaz_base','plan_torrette','pancheron','plan_maison','cime_bianche','plateau_rosa','trockener_steg'],
+                chain: ['Cretaz Base', '🚡 Cretaz → Pancheron', '⛷ #5a/#6', 'Plan Maison', '🚡 Cime Bianche → Plateau Rosa', '⛷ #85.1/#80/#73', 'Trockener Steg'],
+                desc: 'Start at Cretaz Base, link on-snow via Pancheron → #5a/#6 → Plan Maison → Plateau Rosa, and point straight across Theodul Glacier into Trockener Steg.'
               },
               {
-                id: 's2', time: '10:00–12:00', title: 'Furggsattel Wide Glacier Laps (#72 / #71)',
+                id: 's2', time: '10:15–12:00', title: 'Furggsattel Wide Glacier Laps (#72 / #71)',
                 startNode: 'trockener_steg', endNode: 'trockener_steg',
                 lifts: ['l_furggsattel'], pistes: ['p_furggsattel_72'], nodes: ['trockener_steg','furggsattel'],
-                chain: ['Trockener Steg', '🚡 Furggsattel 6-pack (OPEN)', 'Furggsattel', '⛷ #72 / #71 (lap)', 'Trockener Steg'],
-                desc: 'Skip wind-closed Furgg (#63–#65 closed) and lap Zermatt\'s widest open glacier runs — #72 Furggsattel & #71 Theodulgletscher — straight back to Trockener Steg.'
+                chain: ['Trockener Steg', '🚡 Furggsattel 6-pack', 'Furggsattel Top', '⛷ #72 / #71 (lap)', 'Trockener Steg'],
+                desc: 'Skip wind-closed Furgg (#63–#65) and lap Zermatt\'s widest glacier runs — #72 Furggsattel & #71 Theodulgletscher — back to Trockener Steg.'
               },
               {
                 id: 's3', time: '12:00–13:40', title: 'Furi–TS Cable Car → Riffelberg → Gifthittli (#35/#36)',
                 startNode: 'trockener_steg', endNode: 'riffelberg',
                 lifts: ['l_ts_furi_down','l_riffel_up','l_gifthittli'], pistes: ['p_gorner_38'], nodes: ['trockener_steg','furi','riffelberg','gornergrat'],
                 chain: ['Trockener Steg', '🚡 Furi–TS Cable Car (Download)', 'Furi', '🚡 Riffelberg Exp', 'Riffelberg', '🚡 Gifthittli', '⛷ #35 / #36 (lap)', 'Riffelberg'],
-                desc: 'Bypass closed Furgg via the direct Furi–Trockener Steg Cable Car, hop across on Riffelberg Express, and lap open sunny runs #35 Gifthittli & #36 Gornergrat (also #29/#45 open).'
+                desc: 'Bypass closed Furgg via the direct Furi–Trockener Steg Cable Car, hop across on Riffelberg Express, and lap sunny runs #35 Gifthittli & #36 Gornergrat.'
               },
               {
-                id: 's4', time: '13:40–15:45', title: 'Direct Cable Car Return → Cervinia Descent',
-                startNode: 'riffelberg', endNode: 'cervinia',
-                lifts: ['l_riffel_down','l_furi_ts_up','l_glacier_ride'], pistes: ['p_km_exit_85','p_plateau_6a','p_bontadini_6','p_fornet_60','p_pm_home_5'], nodes: ['riffelberg','furi','trockener_steg','klein_matterhorn','plateau_rosa','bontadini','fornet','plan_maison','cervinia'],
-                chain: ['Riffelberg', '🚡 Download to Furi (by 13:40)', '🚡 Furi–TS Cable Car', '🚡 Glacier Ride I (by 14:20)', 'Klein Matterhorn', '⛷ #85.1 → #6a → #6 → #6.0 → #5', 'Breuil-Cervinia'],
-                desc: 'Download Riffelberg Express by 13:40, take the direct Furi–TS Cable Car → Glacier Ride I (by 14:20; HARD cutoff 14:50), and cruise #6a→#6→#6.0→#5 all the way home (all open).'
+                id: 's4', time: '13:40–15:45', title: 'Direct Cable Car Return → Plan Maison Base',
+                startNode: 'riffelberg', endNode: 'plan_maison_base',
+                lifts: ['l_riffel_down','l_furi_ts_up','l_glacier_ride'], pistes: ['p_km_exit_85','p_plateau_6a','p_bontadini_6','p_fornet_60','p_pm_home_5'], nodes: ['riffelberg','furi','trockener_steg','klein_matterhorn','plateau_rosa','bontadini','fornet','plan_maison','plan_maison_base'],
+                chain: ['Riffelberg', '🚡 Download to Furi (by 13:40)', '🚡 Furi–TS Cable Car', '🚡 Glacier Ride I (by 14:20)', 'Klein Matterhorn', '⛷ #85.1 → #6a → #6 → #6.0 → #5', 'Plan Maison Gondola Base'],
+                desc: 'Download Riffelberg Express by 13:40, take the direct Furi–TS Cable Car → Glacier Ride I (by 14:20; HARD cutoff 14:50), and cruise #6a→#6→#6.0→#5 to Plan Maison Gondola Base.'
               }
             ]
           },
@@ -576,33 +587,33 @@
             focus: 'zermatt_glacier',
             badgeText: 'Lowest Wind Risk · All Open',
             badgeClass: 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30',
-            subtitle: 'Stay high on open Furggsattel (#72/#71) with zero Furi cable-car transfer risk, then cross back for a Cervinia Pancheron finisher.',
+            subtitle: 'Start & finish at Cretaz Base: Furggsattel (#72/#71) laps with zero Furi transfer, then Pancheron finisher until 15:50.',
             cutoff: 'HARD CUTOFF: Board Glacier Ride I at Trockener Steg by 14:20 (Last link 14:50!)',
             watchouts: [
-              'Smartest choice if you\'re already past 12:45 CET or don\'t want to juggle two cable cars back from Riffelberg before 14:20.',
-              'Furggsattel (#72/#71) and all 16/16 Breuil-Cervinia lifts are OPEN — finish via #4 → Pancheron #24 → #2!'
+              'Zero cable-car transfers down to Furi — maximum vertical on open glacier snow.',
+              'Finish via #4 → Plan Torrette → Pancheron #24 (last lift 15:50) → #2 straight back to Cretaz Base!'
             ],
             stages: [
               {
-                id: 's1', time: '08:45–10:15', title: 'Cross Plateau Rosa to Trockener Steg',
-                startNode: 'cervinia', endNode: 'trockener_steg',
-                lifts: ['l_plan_maison','l_cime','l_plateau'], pistes: ['p_glacier_cross'], nodes: ['cervinia','plan_maison','cime_bianche','plateau_rosa','trockener_steg'],
-                chain: ['Breuil-Cervinia', '🚡 Plan Maison → Cime Bianche → Plateau Rosa', '⛷ #85.1/#80/#73', 'Trockener Steg'],
-                desc: 'Take Italian lifts up to Plateau Rosa and glide across open Theodul Glacier (#85.1/#80/#73) into Trockener Steg.'
+                id: 's1', time: '09:00–10:15', title: 'Cretaz Base → Plateau Rosa → Trockener Steg',
+                startNode: 'cretaz_base', endNode: 'trockener_steg',
+                lifts: ['l_cretaz','l_pancheron','l_cime','l_plateau'], pistes: ['p_pancheron_pm','p_glacier_cross'], nodes: ['cretaz_base','plan_torrette','pancheron','plan_maison','cime_bianche','plateau_rosa','trockener_steg'],
+                chain: ['Cretaz Base', '🚡 Cretaz → Pancheron', '⛷ #5a/#6', 'Plan Maison', '🚡 Cime Bianche → Plateau Rosa', '⛷ #85.1/#80/#73', 'Trockener Steg'],
+                desc: 'Start at Cretaz Base, connect via Pancheron → #5a/#6 → Plateau Rosa, and glide across Theodul Glacier into Trockener Steg.'
               },
               {
-                id: 's2', time: '10:15–14:20', title: 'Furggsattel #72 / #71 Glacier Laps (OPEN)',
+                id: 's2', time: '10:15–14:20', title: 'Furggsattel #72 / #71 Glacier Laps',
                 startNode: 'trockener_steg', endNode: 'trockener_steg',
                 lifts: ['l_furggsattel'], pistes: ['p_furggsattel_72'], nodes: ['trockener_steg','furggsattel'],
                 chain: ['Trockener Steg', '🚡 Furggsattel 6-pack ↔ ⛷ #72 / #71 (lap)', 'Trockener Steg'],
-                desc: 'Hammer wide chalky laps on open Furggsattel #72 and #71 Theodulgletscher right back to Trockener Steg — zero transit and zero Furgg wind exposure.'
+                desc: 'Hammer wide chalky laps on Furggsattel #72 and #71 Theodulgletscher right back to Trockener Steg.'
               },
               {
-                id: 's3', time: '14:20–15:50', title: 'Glacier Return → #4 → Pancheron Finisher',
-                startNode: 'trockener_steg', endNode: 'cervinia',
-                lifts: ['l_glacier_ride','l_pancheron'], pistes: ['p_km_exit_85','p_plateau_6a','p_bontadini_6','p_fornet_60','p_pm_to_pt_4','p_pancheron_24','p_cretaz_2'], nodes: ['trockener_steg','klein_matterhorn','plateau_rosa','bontadini','fornet','plan_maison','plan_torrette','pancheron','cervinia'],
-                chain: ['Trockener Steg', '🚡 Glacier Ride I', '⛷ #85.1 → #6a → #6 → #6.0 → #4', 'Plan Torrette', '🚡 Pancheron → ⛷ #24 → #2', 'Breuil-Cervinia'],
-                desc: 'Board Glacier Ride I by 14:20, cruise back into Cervinia, link #4 → Plan Torrette for a final Pancheron #24 lap (closes 15:50), then ride #2 into town.'
+                id: 's3', time: '14:20–16:05', title: 'Glacier Return → #4 → Pancheron to Last Lift → Cretaz Base',
+                startNode: 'trockener_steg', endNode: 'cretaz_base',
+                lifts: ['l_glacier_ride','l_pancheron'], pistes: ['p_km_exit_85','p_plateau_6a','p_bontadini_6','p_fornet_60','p_pm_to_pt_4','p_pancheron_24','p_cretaz_2'], nodes: ['trockener_steg','klein_matterhorn','plateau_rosa','bontadini','fornet','plan_maison','plan_torrette','pancheron','cretaz_base'],
+                chain: ['Trockener Steg', '🚡 Glacier Ride I', '⛷ #85.1 → #6a → #6 → #6.0 → #4', 'Plan Torrette', '🚡 Pancheron (last 15:50) → ⛷ #24 → #2', 'Cretaz Base'],
+                desc: 'Board Glacier Ride I by 14:20, cruise back into Cervinia, link #4 → Plan Torrette for a final Pancheron #24 lap (closes 15:50), then ride #2 straight to Cretaz Base.'
               }
             ]
           },
@@ -612,34 +623,34 @@
             focus: 'valtournenche',
             badgeText: 'IT Backup · All Open',
             badgeClass: 'bg-amber-500/15 text-amber-500 border border-amber-500/30',
-            subtitle: 'Valtournenche link via Goillet is OPEN (Dec 17) — great sheltered Italian fallback if Swiss wind picks up.',
-            cutoff: 'Return lift Gran Sometta closes 15:50 · Bec Carré closes 15:45 (start back by 14:15–14:30)',
+            subtitle: 'Start from Cretaz Base → Pancheron → #5a/#6 → Cime Bianche → #7.0 → Goillet → Valtournenche laps to last lift → #7.00 to Plan Maison Gondola Base.',
+            cutoff: 'HARD CUTOFF: Bec Carré closes 15:45 · Gran Sometta return to Cervinia closes 15:50',
             watchouts: [
-              'Ski #7.0 DOWN from Cime Bianche Laghi to Lago Goillet (2,516 m), then ride Goillet chair UP to Colle Cime Bianche.',
-              'Turn around at Salette / Motta — skip the flat bottom of #1 Reine Blanche into Valtournenche town.',
-              'Return via Gran Sometta → #36/#37 right back to Lago Goillet → #7.00 all the way home!'
+              'Ski #7.0 DOWN from Cime Bianche Laghi to Lago Goillet (2,516 m), then ride Goillet Chair UP to Colle Cime Bianche.',
+              'Turn around at Salette Top — skip the flat bottom of #1 Reine Blanche bassa into Valtournenche Village.',
+              'Return via Gran Sometta (before 15:50) → #36/#37 → Lago Goillet → #7.00 straight to Plan Maison Gondola Base!'
             ],
             stages: [
               {
-                id: 's1', time: '09:00–10:15', title: 'Cime Bianche → #7.0 → Goillet Ridge Link',
-                startNode: 'cervinia', endNode: 'colle_cime_bianche',
-                lifts: ['l_plan_maison','l_cime','l_goillet'], pistes: ['p_cime_goillet_70'], nodes: ['cervinia','plan_maison','cime_bianche','lago_goillet','colle_cime_bianche'],
-                chain: ['Breuil-Cervinia', '🚡 Plan Maison → Cime Bianche', '⛷ #7.0', 'Lago Goillet', '🚡 Goillet Chair', 'Colle Cime Bianche'],
-                desc: 'Ride up to Cime Bianche Laghi, ski lower Ventina #7.0 down to Lago Goillet base, and ride Goillet chair up onto the Colle Cime Bianche ridge.'
+                id: 's1', time: '09:00–10:30', title: 'Cretaz Base → Pancheron Link → Goillet Ridge',
+                startNode: 'cretaz_base', endNode: 'colle_cime_bianche',
+                lifts: ['l_cretaz','l_pancheron','l_cime','l_goillet'], pistes: ['p_pancheron_pm','p_cime_goillet_70'], nodes: ['cretaz_base','plan_torrette','pancheron','plan_maison','cime_bianche','lago_goillet','colle_cime_bianche'],
+                chain: ['Cretaz Base', '🚡 Cretaz → Pancheron', '⛷ #5a/#6', 'Plan Maison', '🚡 Cime Bianche', '⛷ #7.0', 'Lago Goillet', '🚡 Goillet Chair', 'Colle Cime Bianche'],
+                desc: 'Start at Cretaz Base, link via Pancheron → #5a/#6 → Plan Maison → Cime Bianche, drop #7.0 to Lago Goillet, and ride Goillet Chair onto Colle Cime Bianche.'
               },
               {
-                id: 's2', time: '10:15–14:15', title: 'Bec Carré & Salette Wide Laps + Lunch',
+                id: 's2', time: '10:30–15:35', title: 'Bec Carré, Alpe Motta & Salette Laps to Last Lift',
                 startNode: 'colle_cime_bianche', endNode: 'bec_carre',
-                lifts: ['l_motta_bec'], pistes: ['p_valt_10_11','p_valt_12_15'], nodes: ['colle_cime_bianche','bec_carre','salette'],
-                chain: ['Colle Cime Bianche', '⛷ #10/#11', 'Bec Carré', '⛷ #12/#15', 'Salette / Motta', '🚡 Motta + Bec Carré (lap)', 'Bec Carré'],
-                desc: 'Drop east into Valtournenche on #10/#11, then lap wide sunny #12/#15 between Bec Carré and Salette/Motta (skipping the flat valley bottom below Salette).'
+                lifts: ['l_motta','l_bec_carre'], pistes: ['p_valt_10_11','p_valt_12_15','p_motta_salette'], nodes: ['colle_cime_bianche','bec_carre','motta_top','salette'],
+                chain: ['Colle Cime Bianche', '⛷ #10/#11', 'Bec Carré Top', '⛷ #12/#15', 'Alpe Motta', '⛷ #4/#8bis', 'Salette Top', '🚡 Motta Chair', 'Alpe Motta', '🚡 Bec Carré (last 15:45)', 'Bec Carré Top'],
+                desc: 'Drop east into Valtournenche on #10/#11, then lap wide #12/#15 (Bec Carré ↔ Alpe Motta) and #4/#8bis down to Salette Top right up to 15:45 last Bec Carré chair.'
               },
               {
-                id: 's3', time: '14:15–15:45', title: 'Gran Sometta Return → #36/#37 → #7.00 Home',
-                startNode: 'bec_carre', endNode: 'cervinia',
-                lifts: ['l_gransometta'], pistes: ['p_sometta_ret_36','p_goillet_home_700'], nodes: ['bec_carre','colle_cime_bianche','lago_goillet','cervinia'],
-                chain: ['Bec Carré', '🚡 Gran Sometta (before 15:50)', 'Colle Cime Bianche', '⛷ #36/#37', 'Lago Goillet', '⛷ #7.00', 'Breuil-Cervinia'],
-                desc: 'Ride Gran Sometta chair back up onto Colle Cime Bianche, drop west down wide #36/#37 to Lago Goillet, and cruise #7.00 straight into Breuil-Cervinia.'
+                id: 's3', time: '15:35–16:20', title: 'Gran Sometta Last Lift → #36/#37 → #7.00 to Gondola Base',
+                startNode: 'bec_carre', endNode: 'plan_maison_base',
+                lifts: ['l_gransometta'], pistes: ['p_sometta_ret_36','p_goillet_home_700'], nodes: ['bec_carre','colle_cime_bianche','lago_goillet','plan_maison_base'],
+                chain: ['Bec Carré Top', '🚡 Gran Sometta (before 15:50)', 'Colle Cime Bianche', '⛷ #36/#37', 'Lago Goillet', '⛷ #7.00 Ventina', 'Plan Maison Gondola Base'],
+                desc: 'Catch Gran Sometta before 15:50 back to Colle Cime Bianche, drop #36/#37 to Lago Goillet, and finish down #7.00 Ventina straight to Plan Maison Gondola Base.'
               }
             ]
           }
@@ -650,108 +661,109 @@
         short: 'Fri Dec 18',
         badge: 'Day 4 · Valtournenche Live',
         weather: '❄️ Light Snow · -5.6°C · Valtournenche 100% OPEN · Zermatt Link CLOSED (11:45 CET)',
-        snowNote: 'All 8/8 Valtournenche lifts & 14/14 slopes OPEN · Goillet link OPEN · Drop rentals before Sat AM',
+        snowNote: 'All 8/8 Valtournenche lifts & 14/14 slopes OPEN · Goillet link OPEN · Ride until last lift!',
         options: [
           {
             id: 'fri_a',
-            name: 'Valtournenche Valley Loop (100% Open + Rental Return)',
+            name: 'Valtournenche Valley Loop (100% Open · Ride to Last Lift)',
             focus: 'valtournenche',
-            badgeText: 'Live Dec 18 · All Open',
+            badgeText: 'Live Dec 18 · Last Lift',
             badgeClass: 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30',
-            subtitle: 'Live-verified Dec 18: Cime Bianche → #7.0 → Goillet (OPEN) → Bec Carré & Salette/Motta laps (all 14 runs open) → Gran Sometta → #36/#37 → #7.00 home.',
-            cutoff: 'HARD CUTOFF: Gran Sometta closes 15:50 · Bec Carré 15:45 (start back by 14:15 for weather buffer + rental drop-off)',
+            subtitle: 'Start from Cretaz Base (Locker/Rental) → Pancheron → #5a/#6 → Plan Maison → Cime Bianche → #7.0 → Goillet → lap all 14 Valtournenche runs to last lift → Gran Sometta (15:50) → #36/#37 → #7.00 to Plan Maison Gondola Base.',
+            cutoff: 'HARD CUTOFF: Bec Carré closes 15:45 · Gran Sometta return to Cervinia closes 15:50 (ride all the way to last lift!)',
             watchouts: [
               'LIVE Dec 18 (11:45 CET): Valtournenche is 100% OPEN (8/8 lifts, 14/14 slopes) and Goillet link is OPEN; Zermatt link & Plateau Rosa are CLOSED.',
-              'Wear low-light / yellow or rose lenses — lower Salette / Motta (#12/#15) gives better contrast in snow than the 3,090 m ridge.',
-              'Turn around at Salette/Motta to skip the flat bottom of #1 Reine Blanche bassa in fresh snow, and cross back over Gran Sometta by ~14:15 for an easy rental drop-off!'
+              'Start straight from Cretaz Base (your locker/rental): Cretaz → Plan Torrette → Pancheron → #5a/#6 drops you right into Plan Maison for Cime Bianche Gondola (no walking!).',
+              'Stay until last lift! Be on Bec Carré Chair before 15:45 and Gran Sometta Chair before 15:50 — #36/#37 → #7.00 finishes cleanly at Plan Maison Gondola Base (~5 min walk back to Cretaz Base).',
+              'Turn around at Salette Top (2,245 m) to skip the flat bottom of #1 Reine Blanche bassa in fresh snow.'
             ],
             stages: [
               {
-                id: 's1', time: '09:00–10:15', title: 'Cime Bianche → #7.0 → Goillet Ridge Link (OPEN)',
-                startNode: 'cervinia', endNode: 'colle_cime_bianche',
-                lifts: ['l_plan_maison','l_cime','l_goillet'], pistes: ['p_cime_goillet_70'], nodes: ['cervinia','plan_maison','cime_bianche','lago_goillet','colle_cime_bianche'],
-                chain: ['Breuil-Cervinia', '🚡 Plan Maison → Cime Bianche (OPEN)', '⛷ #7.0', 'Lago Goillet', '🚡 Goillet Chair (OPEN)', 'Colle Cime Bianche'],
-                desc: 'Ride up to Cime Bianche Laghi (note: may close 20 min early in adverse weather), drop lower Ventina #7.0 to Lago Goillet, and ride Goillet chair onto Colle Cime Bianche.'
+                id: 's1', time: '09:00–10:30', title: 'Cretaz Base → Pancheron Link → Goillet Ridge (OPEN)',
+                startNode: 'cretaz_base', endNode: 'colle_cime_bianche',
+                lifts: ['l_cretaz','l_pancheron','l_cime','l_goillet'], pistes: ['p_pancheron_pm','p_cime_goillet_70'], nodes: ['cretaz_base','plan_torrette','pancheron','plan_maison','cime_bianche','lago_goillet','colle_cime_bianche'],
+                chain: ['Cretaz Base (Locker)', '🚡 Cretaz', 'Plan Torrette', '🚡 Pancheron', 'Pancheron Top', '⛷ #5a/#6', 'Plan Maison', '🚡 Cime Bianche', 'Cime Bianche Laghi', '⛷ #7.0', 'Lago Goillet', '🚡 Goillet Chair', 'Colle Cime Bianche'],
+                desc: 'Launch right from Cretaz Base: ride Cretaz → Pancheron, take piste #5a/#6 into Plan Maison, ride Cime Bianche Gondola (note: may close 20 min early in weather), drop #7.0 to Lago Goillet, and ride Goillet Chair onto Colle Cime Bianche.'
               },
               {
-                id: 's2', time: '10:15–14:15', title: 'Valtournenche Laps: Bec Carré ↔ Salette/Motta (14/14 Open)',
+                id: 's2', time: '10:30–15:35', title: 'Valtournenche Full-Day Laps: Bec Carré, Alpe Motta & Salette (14/14 Open)',
                 startNode: 'colle_cime_bianche', endNode: 'bec_carre',
-                lifts: ['l_motta_bec'], pistes: ['p_valt_10_11','p_valt_12_15'], nodes: ['colle_cime_bianche','bec_carre','salette'],
-                chain: ['Colle Cime Bianche', '⛷ #10/#11 (OPEN)', 'Bec Carré', '⛷ #12/#15 (OPEN)', 'Salette / Motta', '🚡 Motta + Bec Carré (lap)', 'Bec Carré'],
-                desc: 'Drop east into Valtournenche on #10/#11, then lap wide #12 Gran Lago & #15 E. Noussan (also #4/#5/#6/#8bis open) between Bec Carré and Salette/Motta — skip the flat valley bottom below Salette.'
+                lifts: ['l_motta','l_bec_carre'], pistes: ['p_valt_10_11','p_valt_12_15','p_motta_salette'], nodes: ['colle_cime_bianche','bec_carre','motta_top','salette'],
+                chain: ['Colle Cime Bianche', '⛷ #10/#11 (OPEN)', 'Bec Carré Top', '⛷ #12/#15 (OPEN)', 'Alpe Motta', '⛷ #4/#8bis (OPEN)', 'Salette Top', '🚡 Motta Chair', 'Alpe Motta', '🚡 Bec Carré Chair (last 15:45)', 'Bec Carré Top'],
+                desc: 'Drop east on #10/#11, then lap #12 Gran Lago & #15 E. Noussan between Bec Carré Top and Alpe Motta, plus lower #4/#5/#6/#8bis down to Salette Top (great contrast in snow). Skip the flat bottom below Salette Top and take your last Bec Carré Chair by 15:35–15:45!'
               },
               {
-                id: 's3', time: '14:15–15:15', title: 'Gran Sometta Return → #36/#37 → #7.00 + Rental Return',
-                startNode: 'bec_carre', endNode: 'cervinia',
-                lifts: ['l_gransometta'], pistes: ['p_sometta_ret_36','p_goillet_home_700'], nodes: ['bec_carre','colle_cime_bianche','lago_goillet','cervinia'],
-                chain: ['Bec Carré', '🚡 Gran Sometta (by 14:15 · closes 15:50)', 'Colle Cime Bianche', '⛷ #36/#37', 'Lago Goillet', '⛷ #7.00', 'Breuil-Cervinia (Rental Return)'],
-                desc: 'Board Gran Sometta back to Colle Cime Bianche with generous buffer before 15:50, cruise #36/#37 to Lago Goillet, and take #7.00 straight into Breuil-Cervinia for rental drop-off.'
+                id: 's3', time: '15:35–16:20', title: 'Last Lift Gran Sometta (15:50) → #36/#37 → #7.00 to Gondola Base',
+                startNode: 'bec_carre', endNode: 'plan_maison_base',
+                lifts: ['l_gransometta'], pistes: ['p_sometta_ret_36','p_goillet_home_700'], nodes: ['bec_carre','colle_cime_bianche','lago_goillet','plan_maison_base'],
+                chain: ['Bec Carré Top', '🚡 Gran Sometta (before 15:50)', 'Colle Cime Bianche', '⛷ #36/#37', 'Lago Goillet', '⛷ #7.00 Ventina', 'Plan Maison Gondola Base'],
+                desc: 'Catch Gran Sometta before the 15:50 hard cutoff back to Colle Cime Bianche, cruise #36/#37 to Lago Goillet, and ride #7.00 Ventina all the way down to Plan Maison Gondola Base (~5 min walk back to your Cretaz Base locker/rental).'
               }
             ]
           },
           {
             id: 'fri_b',
-            name: 'Cervinia Fresh-Snow Wide Finale + Gear Return',
+            name: 'Cervinia Full Day to Last Lift (14/15 Lifts Open)',
             focus: 'cervinia',
-            badgeText: '14/15 Lifts Open · Finale',
+            badgeText: '14/15 Lifts · Last Lift',
             badgeClass: 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30',
-            subtitle: 'Stay Breuil-Cervinia side on steeper wide fall-line runs (Pancheron + Fornet — all open) so fresh snow never stalls your board, finishing right at rental drop-off.',
-            cutoff: 'All main Cervinia lifts open · Finish by 15:00–15:30 for relaxed rental drop-off before Sat AM departure',
+            subtitle: 'Start & finish at Cretaz Base (Locker/Rental): Pancheron + Bontadini/Fornet wide snow laps all day until 15:50–16:00 last lifts.',
+            cutoff: 'Last lifts: Pancheron & Plan Maison Chair 15:50 · Cretaz, Fornet & Bontadini 16:00 · Plan Maison Cable Car 16:50',
             watchouts: [
               'Wear low-light / rose or yellow lenses — Cervinia is mostly above treeline.',
               'Plateau Rosa & Zermatt link are CLOSED today (Dec 18), while Cretaz, Pancheron, Plan Maison, Fornet, and Bontadini are all OPEN.',
-              'Finishing via Plan Torrette → #2/#3.00 drops you right next to Breuil-Cervinia rental shops.'
+              'End on Pancheron (last lift 15:50) → #2/#3.00 straight back to Cretaz Base, OR ride Fornet/Bontadini until 16:00 and finish down #5 to Plan Maison Gondola Base.'
             ],
             stages: [
               {
-                id: 's1', time: '09:00–11:30', title: 'First Tracks on Cretaz & Pancheron',
-                startNode: 'cervinia', endNode: 'cervinia',
-                lifts: ['l_cretaz','l_pancheron'], pistes: ['p_pancheron_24','p_cretaz_2'], nodes: ['cervinia','plan_torrette','pancheron'],
-                chain: ['Breuil-Cervinia', '🚡 Cretaz → Plan Torrette', '🚡 Pancheron ↔ ⛷ #24/#26/#29 (lap)', '⛷ #2', 'Breuil-Cervinia'],
-                desc: 'Start on Cretaz → Pancheron (#24/#26/#29, all open) where steeper pitch floats smoothly in fresh snow; drop #2 to town before lunch.'
+                id: 's1', time: '09:00–11:30', title: 'Cretaz Base → Pancheron Fresh-Snow Laps → #5a/#6',
+                startNode: 'cretaz_base', endNode: 'plan_maison',
+                lifts: ['l_cretaz','l_pancheron'], pistes: ['p_pancheron_24','p_pancheron_pm'], nodes: ['cretaz_base','plan_torrette','pancheron','plan_maison'],
+                chain: ['Cretaz Base', '🚡 Cretaz', 'Plan Torrette', '🚡 Pancheron ↔ ⛷ #24/#26/#29 (lap)', 'Pancheron Top', '⛷ #5a/#6', 'Plan Maison'],
+                desc: 'Start at Cretaz Base on Cretaz → Pancheron (#24/#26/#29, steeper pitch floats smoothly in fresh snow), then link #5a/#6 into Plan Maison.'
               },
               {
-                id: 's2', time: '11:30–14:00', title: 'Fornet Soft-Snow Cruising (OPEN)',
-                startNode: 'cervinia', endNode: 'plan_maison',
-                lifts: ['l_plan_maison','l_fornet'], pistes: ['p_fornet_60'], nodes: ['cervinia','plan_maison','fornet'],
-                chain: ['Breuil-Cervinia', '🚡 Plan Maison → Fornet', '⛷ #6.0 / #47 (lap)', 'Plan Maison'],
-                desc: 'Ride Breuil–Plan Maison → Fornet (both open) for wide surfy soft-snow laps on #6.0/#47 back into Plan Maison.'
+                id: 's2', time: '11:30–14:30', title: 'Plan Maison Chair → Fornet → Bontadini Wide Cruising',
+                startNode: 'plan_maison', endNode: 'plan_maison',
+                lifts: ['l_pm_chair','l_fornet','l_bontadini'], pistes: ['p_bontadini_6','p_fornet_60'], nodes: ['plan_maison','plan_maison_top','fornet','bontadini'],
+                chain: ['Plan Maison', '🚡 Plan Maison Chair', 'Plan Maison Top', '🚡 Fornet', 'Fornet Top', '🚡 Bontadini', 'Bontadini Top', '⛷ #6/#46 → #6.0/#47 (lap)', 'Plan Maison'],
+                desc: 'Climb Plan Maison Chair → Fornet → Bontadini (all open Dec 18) for wide surfy soft-snow laps on #6/#46 and #6.0/#47 back into Plan Maison.'
               },
               {
-                id: 's3', time: '14:00–15:15', title: 'Link #4 → Final #2 Run + Rental Return',
-                startNode: 'plan_maison', endNode: 'cervinia',
-                lifts: [], pistes: ['p_pm_to_pt_4','p_cretaz_2'], nodes: ['plan_maison','plan_torrette','cervinia'],
-                chain: ['Plan Maison', '⛷ #4 Link', 'Plan Torrette', '⛷ #2 / #3.00', 'Breuil-Cervinia (Rental Return)'],
-                desc: 'Ski #4 across to Plan Torrette and take your final run down #2/#3.00 into Breuil-Cervinia (faster than #5 in fresh snow) to return boots & boards stress-free.'
+                id: 's3', time: '14:30–16:15', title: 'Link #4 → Final Pancheron & Cretaz Laps to Last Lift',
+                startNode: 'plan_maison', endNode: 'cretaz_base',
+                lifts: ['l_pancheron','l_cretaz'], pistes: ['p_pm_to_pt_4','p_pancheron_24','p_cretaz_2'], nodes: ['plan_maison','plan_torrette','pancheron','cretaz_base'],
+                chain: ['Plan Maison', '⛷ #4 Link', 'Plan Torrette', '🚡 Pancheron (last 15:50) → ⛷ #24', 'Plan Torrette', '⛷ #2 / #3.00 (Cretaz open to 16:00)', 'Cretaz Base'],
+                desc: 'Ski #4 across to Plan Torrette, hammer Pancheron until 15:50 last lift (plus one last Cretaz lap until 16:00), and finish on #2/#3.00 right at Cretaz Base!'
               }
             ]
           },
           {
             id: 'fri_c',
-            name: 'Whiteout Backup: Cielo Alto Trees + Gear Return',
+            name: 'Whiteout Backup: Cretaz + Cielo Alto Trees to 16:15',
             focus: 'cervinia',
-            badgeText: 'Storm Contrast · Trees',
+            badgeText: 'Storm Contrast · 16:15 Last Lift',
             badgeClass: 'bg-amber-500/15 text-amber-500 border border-amber-500/30',
-            subtitle: 'If upper ridges white out completely, lap Cielo Alto trees (#21/#16 — OPEN) first, then move to Cretaz/Pancheron and drop rentals before Sat AM departure.',
-            cutoff: 'Cielo Alto closes 16:15 · Pancheron 15:50 · Aim to finish by 15:15 for rental drop-off',
+            subtitle: 'If upper ridges white out, lap Cretaz/Pancheron from Cretaz Base, then finish in Cielo Alto\'s sheltered trees (#21/#16) right up to 16:15 last lift.',
+            cutoff: 'Pancheron closes 15:50 · Cretaz closes 16:00 · Cielo Alto closes 16:15 (latest chair in town!)',
             watchouts: [
-              'Cielo Alto (#21/#16/#16bis, all OPEN) is narrower than main Cervinia, BUT it is the ONLY tree-lined zone for storm depth perception.',
-              'Steeper fall line on #21 keeps snowboards gliding smoothly in deeper fresh snow and drops right back toward town.'
+              'Cielo Alto (#21/#16/#16bis, all OPEN) is narrower than main Cervinia, BUT it is the ONLY tree-lined zone for storm depth perception and runs until 16:15.',
+              'Cielo Alto Base is its own separate base station above Plan Maison Gondola Base — take the short walk/shuttle back to Cretaz Base after last lift.'
             ],
             stages: [
               {
-                id: 's1', time: '09:00–12:00', title: 'Cielo Alto Tree-Lined Storm Laps (OPEN)',
-                startNode: 'cervinia', endNode: 'cervinia',
-                lifts: ['l_cielo'], pistes: ['p_cielo_21'], nodes: ['cervinia','cielo_alto'],
-                chain: ['Breuil-Cervinia', '🚡 Cielo Alto Chair (OPEN)', 'Cielo Alto Top', '⛷ #21 / #16 (lap in trees)', 'Breuil-Cervinia'],
-                desc: 'Ride Cielo Alto chair from town and lap #21 and #16/#16bis — sheltered from wind with tree contrast in snow.'
+                id: 's1', time: '09:00–12:30', title: 'Cretaz Base → Plan Torrette & Pancheron Morning',
+                startNode: 'cretaz_base', endNode: 'cretaz_base',
+                lifts: ['l_cretaz','l_pancheron'], pistes: ['p_pancheron_24','p_cretaz_2'], nodes: ['cretaz_base','plan_torrette','pancheron'],
+                chain: ['Cretaz Base', '🚡 Cretaz', 'Plan Torrette', '🚡 Pancheron ↔ ⛷ #24', '⛷ #2 / #3.00', 'Cretaz Base'],
+                desc: 'Start from Cretaz Base on Cretaz & Pancheron (#24 or #2/#3.00 if clouds sit low) before grabbing lunch in town.'
               },
               {
-                id: 's2', time: '12:00–15:15', title: 'Cretaz & Pancheron Finale + Rental Return',
-                startNode: 'cervinia', endNode: 'cervinia',
-                lifts: ['l_cretaz','l_pancheron'], pistes: ['p_pancheron_24','p_cretaz_2'], nodes: ['cervinia','plan_torrette','pancheron'],
-                chain: ['Breuil-Cervinia', '🚡 Cretaz', 'Plan Torrette', '🚡 Pancheron ↔ ⛷ #24', '⛷ #2', 'Breuil-Cervinia (Rental Return)'],
-                desc: 'After a warm town lunch, ride Cretaz up to Plan Torrette for final laps on Pancheron #24 (or #2 if visibility stays low) and return rentals before leaving Saturday morning.'
+                id: 's2', time: '12:30–16:25', title: 'Cielo Alto Tree-Lined Laps to 16:15 Last Lift',
+                startNode: 'cielo_alto_base', endNode: 'cielo_alto_base',
+                lifts: ['l_cielo'], pistes: ['p_cielo_21'], nodes: ['cielo_alto_base','cielo_alto'],
+                chain: ['Cielo Alto Base', '🚡 Cielo Alto Chair (OPEN until 16:15)', 'Cielo Alto Top', '⛷ #21 / #16 (lap in trees)', 'Cielo Alto Base'],
+                desc: 'Move over to Cielo Alto Base and lap steeper tree-lined #21 and #16/#16bis all afternoon until 16:15 last lift — best storm contrast and wind shelter.'
               }
             ]
           }
@@ -771,8 +783,8 @@
 
     const OPTION_CUTOFFS = {
       tue_a: [
-        { time: '15:50', label: 'Pancheron closes', hard: false },
-        { time: '16:00', label: 'Fornet / Bontadini / Cretaz close', hard: false }
+        { time: '15:50', label: 'Pancheron & Plan Maison Chair close', hard: false },
+        { time: '16:00', label: 'Cretaz / Fornet / Bontadini close', hard: true }
       ],
       tue_b: [
         { time: '14:15', label: 'Board Glacier Ride I at Trockener Steg', hard: false },
@@ -798,20 +810,19 @@
       ],
       thu_c: [
         { time: '15:45', label: 'Bec Carré closes', hard: false },
-        { time: '15:50', label: 'Gran Sometta return to Cervinia closes', hard: true }
+        { time: '15:50', label: 'Gran Sometta return to Cervinia HARD cutoff', hard: true }
       ],
       fri_a: [
-        { time: '14:15', label: 'Target Gran Sometta return (rental buffer)', hard: false },
         { time: '15:45', label: 'Bec Carré closes', hard: false },
         { time: '15:50', label: 'Gran Sometta return to Cervinia HARD cutoff', hard: true }
       ],
       fri_b: [
-        { time: '15:15', label: 'Wrap up for rental drop-off', hard: false },
-        { time: '15:50', label: 'Pancheron closes', hard: false }
+        { time: '15:50', label: 'Pancheron & Plan Maison Chair close', hard: false },
+        { time: '16:00', label: 'Cretaz / Fornet / Bontadini close', hard: true }
       ],
       fri_c: [
-        { time: '15:15', label: 'Wrap up for rental drop-off', hard: false },
-        { time: '16:15', label: 'Cielo Alto closes', hard: false }
+        { time: '15:50', label: 'Pancheron closes', hard: false },
+        { time: '16:15', label: 'Cielo Alto last lift', hard: true }
       ]
     };
 
@@ -1093,7 +1104,7 @@
 
       // More than 7.5 km from any Cervinia/Valtournenche/Zermatt station = outside resort
       if (minDistM > 7500) {
-        const distCervinia = haversineMeters(lat, lon, STATIONS.cervinia.lat, STATIONS.cervinia.lon);
+        const distCervinia = haversineMeters(lat, lon, STATIONS.cretaz_base.lat, STATIONS.cretaz_base.lon);
         return { onMountain: false, nearest, minDistM, distCervinia, x: null, y: null, matchedSeg: null };
       }
 
@@ -1161,8 +1172,8 @@
           regionLabel,
           routeDistM: proj.distCervinia,
           stepIdx: -1,
-          matchLabel: `${(proj.distCervinia / 1000).toFixed(1)} km from Breuil-Cervinia`,
-          rejoinStation: STATIONS.cervinia,
+          matchLabel: `${(proj.distCervinia / 1000).toFixed(1)} km from Cretaz Base`,
+          rejoinStation: STATIONS.cretaz_base,
           alert: null
         };
       }
@@ -1224,7 +1235,7 @@
       } else if (proj.nearest.id === 'valtournenche') {
         alert = {
           level: 'warn',
-          text: '⚠ Flat Valley Warning: Below Salette is the flat run-out of #1 Reine Blanche. Ride Salette Gondola back up and catch Gran Sometta by 15:50!'
+          text: '⚠ Flat Valley Warning: Below Salette Top is the flat run-out of #1 Reine Blanche. Ride Salette Gondola back up and catch Gran Sometta by 15:50!'
         };
       } else if (proj.nearest.side === 'CH') {
         if (now.minutes >= toMin('14:50') && now.minutes < toMin('17:15')) {
@@ -1257,7 +1268,7 @@
         routeDistM: bestRouteDist,
         stepIdx: bestStepIdx,
         matchLabel,
-        rejoinStation: nearestActiveStation || STATIONS.cervinia,
+        rejoinStation: nearestActiveStation || STATIONS.cretaz_base,
         rejoinDistM: nearestActiveStationDist,
         alert
       };
@@ -2342,9 +2353,9 @@
           <text x="866" y="42" font-size="12" font-weight="700" fill="${col.rSunneggaText}">🇨🇭 SUNNEGGA (Skip)</text>
         </g>
         <g class="map-node" data-region="cervinia">
-          <rect x="22" y="622" width="176" height="42" rx="8" fill="${col.pillBg}" stroke="${col.rCerviniaStroke}" stroke-width="1.4" opacity="0.95" />
-          <text x="32" y="640" font-size="13" font-weight="700" fill="${col.rCerviniaText}">🇮🇹 CERVINIA BOWL</text>
-          <text x="32" y="656" font-size="12" fill="${col.textMuted}">↓ Downhill to 2,050 m</text>
+          <rect x="22" y="628" width="148" height="38" rx="8" fill="${col.pillBg}" stroke="${col.rCerviniaStroke}" stroke-width="1.4" opacity="0.95" />
+          <text x="31" y="644" font-size="12" font-weight="700" fill="${col.rCerviniaText}">🇮🇹 CERVINIA BOWL</text>
+          <text x="31" y="659" font-size="11" fill="${col.textMuted}">↓ 3 Village Bases</text>
         </g>
         <g class="map-node" data-region="valtournenche">
           <rect x="832" y="314" width="184" height="42" rx="8" fill="${col.pillBg}" stroke="${col.rValtStroke}" stroke-width="1.4" opacity="0.95" />
@@ -2362,7 +2373,7 @@
       // Closed Upper Ventina #7 + Faint Reine Blanche bottom
       parts.push(`
         <path d="M 465 295 Q 512 362 505 430" fill="none" stroke="#f43f5e" stroke-width="2.4" stroke-dasharray="4 4" opacity="0.72" />
-        <path d="M 805 542 Q 875 578 912 625" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 4" opacity="0.55" />
+        <path d="M 784 566 Q 868 598 916 636" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 4" opacity="0.55" />
       `);
 
       // 5. FULL NETWORK CONTEXT (Always clearly visible — never collapsed/hidden)
@@ -2430,20 +2441,24 @@
         const r = isActive ? (isBorder ? 9 : isJunction ? 8 : 7) : 5;
 
         let dx = 0, dy = -13, anchor = 'middle';
-        if (st.id === 'cervinia')          { dy = 22; }
-        if (st.id === 'cielo_alto')        { dx = 12; dy = 4; anchor = 'start'; }
+        if (st.id === 'cretaz_base')       { dy = 20; }
+        if (st.id === 'plan_maison_base')  { dy = 20; }
+        if (st.id === 'cielo_alto_base')   { dy = 19; }
+        if (st.id === 'cielo_alto')        { dx = 11; dy = 4; anchor = 'start'; }
         if (st.id === 'plan_torrette')     { dx = -12; dy = 2; anchor = 'end'; }
         if (st.id === 'pancheron')         { dx = -10; dy = -10; anchor = 'end'; }
-        if (st.id === 'plan_maison')       { dx = 12; dy = 4; anchor = 'start'; }
-        if (st.id === 'fornet')            { dx = 12; dy = 4; anchor = 'start'; }
+        if (st.id === 'plan_maison')       { dx = 10; dy = -12; anchor = 'start'; }
+        if (st.id === 'plan_maison_top')   { dx = 10; dy = 8; anchor = 'start'; }
+        if (st.id === 'fornet')            { dx = -12; dy = -2; anchor = 'end'; }
         if (st.id === 'bontadini')         { dx = -12; dy = -8; anchor = 'end'; }
-        if (st.id === 'cime_bianche')      { dx = 12; dy = 0; anchor = 'start'; }
+        if (st.id === 'cime_bianche')      { dx = 10; dy = -12; anchor = 'start'; }
         if (st.id === 'lago_goillet')      { dx = 12; dy = 14; anchor = 'start'; }
         if (st.id === 'plateau_rosa')      { dx = 14; dy = 4; anchor = 'start'; }
-        if (st.id === 'colle_cime_bianche'){ dx = 10; dy = -12; anchor = 'start'; }
-        if (st.id === 'bec_carre')         { dx = 12; dy = 4; anchor = 'start'; }
+        if (st.id === 'colle_cime_bianche'){ dx = -10; dy = -12; anchor = 'end'; }
+        if (st.id === 'bec_carre')         { dx = 12; dy = 2; anchor = 'start'; }
+        if (st.id === 'motta_top')         { dx = -12; dy = 4; anchor = 'end'; }
         if (st.id === 'salette')           { dx = -12; dy = 4; anchor = 'end'; }
-        if (st.id === 'valtournenche')     { dy = 20; }
+        if (st.id === 'valtournenche')     { dy = 19; }
         if (st.id === 'klein_matterhorn')  { dx = -12; dy = -8; anchor = 'end'; }
         if (st.id === 'furggsattel')       { dx = -10; dy = 4; anchor = 'end'; }
         if (st.id === 'trockener_steg')    { dx = 12; dy = 4; anchor = 'start'; }
